@@ -43,11 +43,15 @@ without the owner's explicit agreement:
   check because they can only reach the game, but they still go through
   `tapButton()`.
 - **Telemetry stays on the PC.** CIG's terms keep game telemetry on the
-  player's device. The server may read the telemetry stream, but the only thing
-  from it that reaches tablets is one on/off per button group, for lit buttons
-  (the owner's decision, December 2026). Nothing else from it leaves the PC:
-  no frames, numbers, locations, vitals or missions, and nothing to other
-  players. The game's passphrase is a secret: it stays in `config.json` and
+  player's device. The server may read the telemetry stream, but only what the
+  deck shows reaches the player's own paired tablets (the owner's decisions,
+  December 2026): one on/off per button group (lit buttons and warning
+  lights), the context (seated or not, operator mode) and the Flight Data
+  panel (speed, fuels, shield level, quantum travel state, destination and ETA,
+  the tracked contract's title, objective and progress). Nothing else leaves
+  the PC: no raw frames, locations, vitals, money, CrimeStat or player names,
+  nothing stored, and nothing to other players. A display may follow the
+  telemetry, but telemetry never triggers a game action or key press. The game's passphrase is a secret: it stays in `config.json` and
   never goes to tablets, the log or the window's status lines.
 - **Releases always go through.** A key that went down must come up, even
   after focus is lost or a tablet disconnects, so no key stays stuck.

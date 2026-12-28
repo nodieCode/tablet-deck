@@ -238,6 +238,28 @@
       },
 
       notepad: (e) => notepad(e),
+
+      // The ship's warning lights, as Star Citizen reports them (only while it's connected).
+      warnings(e) {
+        const el = box(make("div", "hud-warnings"), e);
+        for (const w of ["pwr", "wpn", "thr", "shld", "cool", "qdrv", "radr", "prox", "hit", "misl"]) {
+          const cell = make("span", "hud-warn", "<i></i><b></b>");
+          cell.dataset.warn = `warn-${w}`;
+          cell.querySelector("b").textContent = w.toUpperCase();
+          cell.classList.toggle("on", Boolean(D.stateOf && D.stateOf(cell.dataset.warn)));
+          el.appendChild(cell);
+        }
+        return el;
+      },
+
+      // Flight data from Star Citizen: speed, fuel, shields, quantum travel and the tracked
+      // contract. Filled in by update() whenever the PC sends new values.
+      flightdata(e) {
+        const el = box(make("div", "hud-flightdata"), e);
+        el._update = (f) => flightData(el, f);
+        flightData(el, D.flight ? D.flight() : null);
+        return el;
+      },
     };
 
     // A page to draw or type on, e.g. which cargo goes where. It presses no keys; typing
@@ -428,6 +450,37 @@
     }
 
 
+    function flightData(el, f) {
+      if (!f) {
+        el.innerHTML = `<p class="fd-empty"></p>`;
+        text(el, ".fd-empty", "Connect Star Citizen 5.0 in the Tablet Deck window on your PC to see flight data here.");
+        return;
+      }
+      const row = (label, value, ratio) => `<div class="fd-row"><span class="fd-label">${label}</span><span class="fd-value">${value}</span>${
+        ratio === undefined ? "" : `<span class="fd-bar"><i style="width:${Math.max(0, Math.min(100, ratio))}%"></i></span>`}</div>`;
+      const esc = (v) => String(v).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+      const eta = (sec) => (sec >= 60 ? `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}` : `${sec} s`);
+      let html = "";
+      if (f.speed !== undefined) {
+        html += `<div class="hud-header"><b>//</b>${esc(tr("Ship"))}</div>`;
+        html += row(tr("Speed"), `${f.speed} m/s`);
+        html += row(tr("Hydrogen"), `${f.hydrogen}%`, f.hydrogen);
+        if (f.quantumFuel !== undefined) html += row(tr("Quantum fuel"), `${f.quantumFuel}%`, f.quantumFuel);
+        if (f.shields !== undefined) html += row(tr("Shields"), `${f.shields}%`, f.shields);
+        if (f.qt) {
+          html += row(tr("Quantum"), esc(tr(f.qt.toUpperCase())));
+          if (f.destination) html += row(tr("Destination"), esc(f.destination));
+          if (f.eta !== undefined) html += row(tr("ETA"), eta(f.eta));
+        }
+      }
+      if (f.contract) {
+        html += `<div class="hud-header"><b>//</b>${esc(tr("Contract"))}</div><p class="fd-title">${esc(f.contract.title)}</p>`;
+        if (f.contract.objective) html += `<p class="fd-objective">${esc(f.contract.objective)}</p>`;
+        if (f.contract.total) html += row(tr("Objectives"), `${f.contract.done}/${f.contract.total}`, (f.contract.done / f.contract.total) * 100);
+      }
+      el.innerHTML = html || `<p class="fd-empty">${esc(tr("Not in a ship, and no contract tracked."))}</p>`;
+    }
+
     function openMenu(e) {
       const overlay = make("div", "hud-menu", `<div class="sheet"><div class="hud-header"><b>//</b><span></span></div><div class="opts"></div></div>`);
       text(overlay, ".hud-header span", e.title || e.label);
@@ -451,6 +504,9 @@
 
     // Set while paging, so the region's new panel slides in from that side.
     let slide = null;
+    // follow(): the context it last followed, and each region's panel from before.
+    let followKey = null;
+    const followBack = {};
 
     // Moves a region (one half of the HUD) d panels on, as its pager arrows do.
     function page(regionId, d) {
@@ -505,6 +561,28 @@
       render,
       panelShown: (regionId) => state.panels[regionId] || 0,
       // Pages the half at screen point (x, y), for the two-finger swipe; false if none is there.
+      // Shows the panel that fits what the player is doing (on foot, mining, salvage, combat),
+      // and goes back to the panels from before when they return to flying. Only on a
+      // change, so paging by hand still works in between.
+      follow(context) {
+        const key = !context ? "" : !context.seated ? "foot" : context.mode;
+        const wanted = { foot: ["on-foot"], mining: ["prospector", "mining"], salvage: ["vulture", "salvage"], guns: ["combat"], missile: ["combat"] }[key];
+        if (key === followKey) return;
+        followKey = key;
+        let changed = false;
+        for (const region of layout.regions) {
+          const now = state.panels[region.id] || 0;
+          const idx = wanted ? wanted.map((id) => region.panels.indexOf(id)).find((i) => i >= 0) : undefined;
+          if (idx !== undefined) {
+            if (!(region.id in followBack)) followBack[region.id] = now;
+            if (idx !== now) { state.panels[region.id] = idx; changed = true; }
+          } else if (region.id in followBack) {
+            if (followBack[region.id] !== now) { state.panels[region.id] = followBack[region.id]; changed = true; }
+            delete followBack[region.id];
+          }
+        }
+        if (changed) { save(); render(); }
+      },
       pageAt(x, y, d) {
         for (const el of canvas.querySelectorAll(".hud-region")) {
           const r = el.getBoundingClientRect();

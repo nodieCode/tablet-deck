@@ -283,7 +283,27 @@ every button simply presses keys.
 **Lit buttons from the game:** the gear, VTOL, lights, doors, door locks,
 power, ESP, G-safety and speed limiter buttons light up from what the ship is
 really doing, so they're right after a respawn or when you use your keyboard.
-[Lit buttons](#lit-buttons) has the details.
+So do the operator mode buttons (the active mode), Master: SCM and NAV,
+Engage Quantum (while aligning and traveling), Decoupled, Gravity Comp,
+Proximity Assist and Night Vision. [Lit buttons](#lit-buttons) has the details.
+
+**More from the game:**
+
+- **Warning lights** along the top of the HUD (PWR, WPN, THR, SHLD, COOL, QDRV,
+  RADR, PROX, HIT, MISL) light up and blink when the ship warns.
+- **Flight Data**, a panel after QT/Systems: speed, hydrogen and quantum fuel,
+  shields, quantum travel (state, destination, ETA) and the contract you track
+  (its title, current objective and progress).
+- **Follow the game** (on by default, under **Display** in Deck settings): the
+  deck turns to On Foot when you leave the seat, and to Mining, Salvage or
+  Combat in those operator modes (the Prospector and Vulture panels in their
+  layouts), then back to where you were.
+- **Utility**, a panel of buttons the game takes only as game actions: Helmet,
+  Visor Wipe, Flashlight, Night Vision, Radar Ping, Hail Target, Decoupled,
+  Gravity Comp, Proximity Assist, Loading Area, and a slider to jettison
+  volatile cargo. They have no keys, so they're dimmed while Star Citizen isn't
+  connected. Ship buttons dim while you're on foot; they still send, and the
+  game decides.
 
 **To turn it on:**
 
@@ -300,10 +320,12 @@ action down (a menu is open, a cutscene, the wrong seat), the tablet says
 
 **What it uses and what it doesn't:** on the PC, Tablet Deck asks the game
 which actions it takes, sends the ones you tap, and reads the game's telemetry
-stream (`127.0.0.1`). From that stream, the only thing that leaves the PC is
-one on/off per lit button group, to your paired tablets on your home network.
-Everything else in it (speed, location, health, missions and so on) is dropped
-on the PC and never stored or sent anywhere. The passphrase stays in
+stream (`127.0.0.1`). From that stream, only what the deck shows goes to your
+paired tablets on your home network: the lit buttons and warning lights,
+whether you're seated and in which operator mode, and the Flight Data panel
+(speed, fuel, shields, quantum travel, the tracked contract). Everything else
+in it (your location, health, money, CrimeStat, player name and so on) is
+dropped on the PC. Nothing is stored or sent anywhere else. The passphrase stays in
 `config.json` on this PC; it's never sent to tablets or shown in the log. Leave **Local Services Access** in the game on **Local
 Only**. Questions or problems: the
 [issue forms](https://github.com/nodieCode/tablet-deck/issues/new/choose); for
@@ -321,7 +343,7 @@ choose under **Layout**. Each tablet and phone remembers its own choice:
 
 | Layout | Opens on |
 |---|---|
-| **Tablet Deck HUD** (default) | Power/Landing, Flight Assist, Shields, Targeting, Salvage and Mining on the left; QT/Systems, Operator Modes, Combat, Crew/Doors, On Foot and Emotes on the right |
+| **Tablet Deck HUD** (default) | Power/Landing, Flight Assist, Shields, Targeting, Salvage and Mining on the left; QT/Systems, Flight Data, Operator Modes, Combat, Crew/Doors, Utility, On Foot and Emotes on the right |
 | **Combat** | Power/Landing, Shields, Targeting and Flight Assist first; Combat, QT/Systems, Operator Modes and Crew first |
 | **Mining & Salvage** | Mining and Salvage first; Operator Modes, QT/Systems, Crew and On Foot first |
 | **Hauling & Exploration** | Power/Landing, Flight Assist and Targeting first; QT/Systems, [Cargo notes](#cargo-notes), Crew, On Foot and Emotes first |
@@ -459,6 +481,8 @@ in **Deck settings**. Each tablet remembers its own. Under **Display**:
   follow the game; otherwise they only follow your taps and can drift out of
   sync if you also use your keyboard or HOTAS. **Reset button lights** clears
   them while they're on.
+- **Follow the game** (Star Citizen 5.0 connected) turns the deck to On Foot,
+  Mining, Salvage or Combat when you do, and back.
 
 <p align="center">
   <img src="docs/themes.jpg" alt="The deck in all 12 manufacturer themes" width="100%">
@@ -565,9 +589,10 @@ the game's files or memory.
   (GitHub; you can turn it off) and the theme fonts the tablet loads from Google
   Fonts. See [CODE_SIGNING.md](CODE_SIGNING.md#privacy).
 - [Connected to Star Citizen 5.0](#star-citizen-50-game-actions-and-lit-buttons),
-  Tablet Deck talks to the game on this PC only. Of its telemetry, just one
-  on/off per lit button goes to your paired tablets; the rest is dropped. The
-  game's passphrase stays in `config.json`.
+  Tablet Deck talks to the game on this PC only. Of its telemetry, only what
+  the deck shows goes to your paired tablets (lit buttons, warning lights,
+  seated and operator mode, flight data); your location, health, money and
+  name are dropped. The game's passphrase stays in `config.json`.
 - Ideas, problems or a layout to share? **Feedback & ideas** in the window's
   System panel, at the bottom of Deck settings on the tablet, or the
   [issue forms](https://github.com/nodieCode/tablet-deck/issues/new/choose).

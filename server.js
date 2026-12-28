@@ -267,7 +267,9 @@ function prepareLayout(layout) {
     if (!node || typeof node !== "object") return;
     if (typeof node.id === "string" && typeof node.keys === "string") {
       if (node.scAction && overrides[node.scAction]) node.keys = overrides[node.scAction];
-      node.scancodes = parseCombo(node.keys);
+      // A button may have no keys when the game has an action for it but no default key.
+      if (node.keys === "" && !node.gameAction) throw new Error(`Button "${node.id}" has no keys`);
+      node.scancodes = node.keys === "" ? [] : parseCombo(node.keys);
       if (buttons.has(node.id)) throw new Error(`Duplicate button id "${node.id}"`);
       buttons.set(node.id, node);
     }
@@ -435,8 +437,9 @@ function pbString(field, text) {
   const bytes = Buffer.from(text, "utf8");
   return Buffer.concat([pbVarint((field << 3) | 2), pbVarint(bytes.length), bytes]);
 }
-// Fields by number: varints as numbers, length-delimited ones as Buffers. Unknown wire
-// types end the parse, which only loses fields this code doesn't use.
+// Fields by number: varints and fixed-size numbers (floats, doubles) as numbers,
+// length-delimited ones as Buffers. Unknown wire types end the parse, which only loses
+// fields this code doesn't use.
 function pbFields(buf) {
   const fields = {};
   let i = 0;
@@ -446,6 +449,8 @@ function pbFields(buf) {
     let value;
     if (wire === 0) value = varint();
     else if (wire === 2) { const len = varint(); value = buf.subarray(i, i + len); i += len; }
+    else if (wire === 5) { value = buf.readFloatLE(i); i += 4; }
+    else if (wire === 1) { value = buf.readDoubleLE(i); i += 8; }
     else break;
     (fields[field] = fields[field] || []).push(value);
   }
@@ -570,9 +575,16 @@ async function triggerGameAction(btn, action, holdMs) {
 
 // With the same switch on, the PC also reads the game's telemetry stream, so lit buttons
 // show what the ship is really doing (gear down, lights on, doors open), not only what
-// Tablet Deck pressed. Only one on/off per button group ever reaches the tablets; the
-// rest of each frame is dropped here (the owner's decision under CIG's Developer Terms,
-// see AGENTS.md). Field numbers: sc/game/telemetry/v1/types.proto in RSI's SDK.
+// Tablet Deck pressed. What reaches the tablets is limited to what the deck shows (the
+// owner's decisions under CIG's Developer Terms, see AGENTS.md): one on/off per button
+// group, the ship's warning lights, the context (seated or not, and the operator mode)
+// and the flight data panel. The rest of each frame is dropped here. Field numbers:
+// sc/game/telemetry/v1/types.proto in RSI's SDK.
+const OPERATOR_MODES = { 2: "flight", 3: "guns", 5: "missile", 6: "scan", 7: "mining", 8: "quantum", 11: "salvage" };
+const WARNINGS = ["pwr", "wpn", "thr", "shld", "cool", "qdrv", "radr", "prox", "hit", "misl"]; // annunciator fields 1-10
+// Groups only the game lights: a tap can't know which mode or master mode it ends in.
+const GAME_ONLY = new Set(["master-scm", "master-nav", "quantum", ...Object.values(OPERATOR_MODES).map((m) => `mode-${m}`),
+  ...WARNINGS.map((w) => `warn-${w}`)]);
 const DEPLOYED = (v) => (v === 2 || v === 3 ? true : v === 1 || v === 4 ? false : undefined); // deploying/deployed vs retracting/retracted
 const ACTIVE = (availability) => Boolean(availability && pbFields(availability)[2]?.[0]);
 
@@ -601,6 +613,10 @@ function gameStates(vehicleState) {
       out.esp = ACTIVE(set[2]?.[0]);
       out["g-safety"] = ACTIVE(set[4]?.[0]);
       out["speed-limiter"] = ACTIVE(set[7]?.[0]);
+      if (set[1]) out.decoupled = !ACTIVE(set[1][0]); // the game reports "coupled"
+      out["gravity-comp"] = ACTIVE(set[3]?.[0]);
+      out.proximity = ACTIVE(set[8]?.[0]);
+      out["night-vision"] = Boolean(set[19]?.[0]);
     }
   }
   if (v[9]) {
@@ -610,7 +626,72 @@ function gameStates(vehicleState) {
     out["weapons-power"] = Boolean(power[3]?.[0]);
     out["shield-power"] = Boolean(power[8]?.[0]);
   }
+  // Warning lights: minor or major, flashing or steady.
+  if (v[7]) {
+    const ann = pbFields(v[7][0]);
+    WARNINGS.forEach((w, i) => { out[`warn-${w}`] = (ann[i + 1]?.[0] || 0) >= 3; });
+  }
+  if (v[12]) {
+    const mode = pbFields(v[12][0])[1]?.[0];
+    out["master-nav"] = mode === 1;
+    out["master-scm"] = mode === 2;
+  }
+  if (v[13]) {
+    const qt = pbFields(v[13][0])[1]?.[0];
+    out.quantum = qt === 3 || qt === 4; // aligning or traveling
+  }
   return out;
+}
+
+// The flight data panel's numbers, from the vehicle state, or null when not in one.
+function flightData(vehicleState) {
+  if (!vehicleState) return null;
+  const v = pbFields(vehicleState), data = {};
+  const inst = v[8] && pbFields(v[8][0])[3] ? pbFields(pbFields(v[8][0])[3][0]) : {};
+  data.speed = Math.round(inst[1]?.[0] || 0);
+  data.hydrogen = Math.round((inst[2]?.[0] || 0) * 100);
+  if (inst[3]) data.quantumFuel = Math.round(inst[3][0] * 100);
+  if (v[10]) data.shields = Math.round((pbFields(v[10][0])[1]?.[0] || 0) * 100);
+  if (v[13]) {
+    const qt = pbFields(v[13][0]);
+    data.qt = ["", "off", "idle", "aligning", "traveling", "cooldown"][qt[1]?.[0] || 0] || "";
+    if (qt[4]) data.destination = (pbFields(qt[4][0])[2]?.[0] || Buffer.alloc(0)).toString("utf8");
+    if (qt[5]) data.eta = Math.round(qt[5][0]);
+  }
+  return data;
+}
+
+// The tracked contract's title and current objective. The game sends its details once per
+// revision, so the last ones are kept until it stops tracking one.
+let contract = null;
+function readContract(actorState) {
+  const tracked = actorState[7];
+  if (!tracked) { contract = null; return; }
+  const c = pbFields(tracked[0]);
+  if (!c[2]) return;
+  const d = pbFields(c[2][0]);
+  const text = (b) => (b ? b.toString("utf8") : "");
+  contract = {
+    title: text(d[2]?.[0]),
+    objective: d[4] ? text(pbFields(d[4][0])[1]?.[0]) : "",
+    done: d[5]?.[0] || 0, total: d[6]?.[0] || 0,
+  };
+}
+
+// What the deck adapts to: seated or not, and the seat's operator mode. Null while the
+// game isn't streaming.
+let gameContext = null, gameFlight = null, flightSent = 0;
+function setContext(next) {
+  if (JSON.stringify(next) === JSON.stringify(gameContext)) return;
+  gameContext = next;
+  for (const c of tablets) c.send({ t: "context", context: gameContext });
+}
+// Flight data goes out at most 4 times a second, and only when it changed.
+function sendFlight(next) {
+  if (JSON.stringify(next) === JSON.stringify(gameFlight) || (next && Date.now() - flightSent < 250)) return;
+  gameFlight = next;
+  flightSent = Date.now();
+  for (const c of tablets) c.send({ t: "flight", flight: gameFlight });
 }
 
 // group -> time the game last reported it. While a group is fresh, the game decides its
@@ -650,6 +731,15 @@ function startGameStream() {
       if (!streaming) { streaming = true; console.log("Button lights: following the game."); }
       const vehicle = frame[3] && pbFields(frame[3][0]);
       if (vehicle && vehicle[2]) for (const [group, on] of Object.entries(gameStates(vehicle[2][0]))) setGameLight(group, on);
+      const actor = frame[6] && pbFields(frame[6][0]);
+      const actorState = actor && actor[2] ? pbFields(actor[2][0]) : null;
+      if (actorState) readContract(actorState); else contract = null;
+      const seated = actorState ? actorState[1]?.[0] === 3 : Boolean(vehicle);
+      const mode = seated && actorState ? OPERATOR_MODES[actorState[5]?.[0]] || "" : "";
+      for (const m of Object.values(OPERATOR_MODES)) setGameLight(`mode-${m}`, m === mode);
+      setContext({ seated, mode });
+      const flight = flightData(vehicle && vehicle[2] ? vehicle[2][0] : null);
+      sendFlight(flight || contract ? { ...(flight || {}), contract } : null);
     }
   });
   req.on("error", () => {});
@@ -657,6 +747,10 @@ function startGameStream() {
     if (gameStream !== req) return; // replaced or stopped on purpose
     gameStream = null;
     if (streaming) console.log("Button lights: the game's telemetry stream stopped; lights follow taps again.");
+    contract = null;
+    for (const group of GAME_ONLY) if (buttonStates.get(group)) setGameLight(group, false);
+    setContext(null);
+    sendFlight(null);
     gameStreamRetry = setTimeout(startGameStream, 5000);
     gameStreamRetry.unref();
   });
@@ -694,7 +788,7 @@ function report(btn, kind, extra = {}) {
 const buttonStates = new Map(); // group -> true while on
 function applyState(btn) {
   const s = btn.state;
-  if (!s || typeof s.group !== "string" || drivenByGame(s.group)) return;
+  if (!s || typeof s.group !== "string" || drivenByGame(s.group) || GAME_ONLY.has(s.group)) return;
   const on = typeof s.set === "boolean" ? s.set : !buttonStates.get(s.group);
   if (on) buttonStates.set(s.group, true); else buttonStates.delete(s.group);
   for (const c of tablets) c.send({ t: "state", group: s.group, on });
@@ -715,6 +809,11 @@ async function tapButton(btn, client, ms = btn.ms || config.tapMs, kind = btn.mo
       return;
     }
     if (result === "refused") { client?.send({ t: "refused", id: btn.id }); return; }
+  }
+  if (!btn.scancodes.length) {
+    console.log(`${btn.label}: needs Star Citizen 5.0 connected (no keys).`);
+    client?.send({ t: "needs-game", id: btn.id });
+    return;
   }
   if (!(await gameFocused())) { skipped(btn, client); return; }
   console.log(`${btn.label} (${btn.keys}) tap`);
@@ -752,7 +851,7 @@ function voiceCommands(buttons) {
     for (const phrase of phrases) {
       const other = byPhrase.get(phrase);
       if (other === undefined) byPhrase.set(phrase, btn);
-      else if (other && other.keys !== btn.keys) {
+      else if (other && (other.gameAction || other.keys) !== (btn.gameAction || btn.keys)) {
         byPhrase.set(phrase, null);
         console.warn(`Voice: "${phrase}" fits both ${other.label} and ${btn.label}, so it's left out.`);
       }
@@ -1143,7 +1242,8 @@ server.on("upgrade", (req, socket) => {
   ui({ t: "clients", count: ++connectedTablets });
   const client = { send: (obj) => { if (!socket.destroyed) wsSend(socket, JSON.stringify(obj)); } };
   tablets.add(client);
-  client.send({ t: "hello", voice: Boolean(config.voice), voiceStatus: tabletVoice, states: Object.fromEntries(buttonStates) });
+  client.send({ t: "hello", voice: Boolean(config.voice), voiceStatus: tabletVoice, states: Object.fromEntries(buttonStates),
+    context: gameContext, flight: gameFlight });
 
   const held = new Map(); // button id -> { sc } currently pressed by this tablet
   let lastSeen = Date.now();

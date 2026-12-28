@@ -12,8 +12,8 @@
         { "id": "vtol", "label": "VTOL", "state": {"group": "vtol"}, "gameAction": "v_vtol_toggle", "keys": "k", "mode": "tap" },
         { "id": "lights", "label": "Lights", "state": {"group": "lights"}, "gameAction": "v_lights", "keys": "l", "mode": "tap" },
         { "id": "quantum-jump", "label": "Quantum Jump (hold)", "keys": "b", "mode": "hold", "color": "blue" },
-        { "id": "master-scm", "icon": "speed", "label": "Master Mode: SCM", "keys": "ralt+insert", "scAction": "v_master_mode_set_scm", "mode": "tap", "color": "green" },
-        { "id": "master-nav", "icon": "quantum-mode", "label": "Master Mode: NAV", "keys": "ralt+np_period", "scAction": "v_master_mode_set_nav", "mode": "tap", "color": "blue" },
+        { "id": "master-scm", "icon": "speed", "label": "Master Mode: SCM", "state": {"group": "master-scm", "set": true, "on": "ACTIVE"}, "keys": "ralt+insert", "scAction": "v_master_mode_set_scm", "mode": "tap", "color": "green" },
+        { "id": "master-nav", "icon": "quantum-mode", "label": "Master Mode: NAV", "state": {"group": "master-nav", "set": true, "on": "ACTIVE"}, "keys": "ralt+np_period", "scAction": "v_master_mode_set_nav", "mode": "tap", "color": "blue" },
         { "id": "speed-limiter", "icon": "speed", "label": "Speed Limiter", "gameAction": "v_ifcs_speed_limiter_toggle", "keys": "lalt+minus", "scAction": "v_ifcs_toggle_speed_limiter", "mode": "tap" },
         { "id": "speed-limiter-reset", "icon": "power-reset", "label": "Reset Speed Limit", "keys": "lalt+s", "scAction": "v_ifcs_speed_limiter_reset_scm", "mode": "tap" },
         { "id": "speed-range-up", "icon": "speed", "label": "Speed Range Up", "keys": "lalt+y", "scAction": "v_speed_range_up", "mode": "tap" },
@@ -28,13 +28,13 @@
     {
       "name": "Modes",
       "buttons": [
-        { "id": "mode-flight", "icon": "ship", "label": "Flight Mode", "keys": "ralt+f", "scAction": "v_set_flight_mode", "mode": "tap", "color": "green" },
-        { "id": "mode-guns", "icon": "power-weapons", "label": "Guns Mode", "keys": "ralt+g", "scAction": "v_set_guns_mode", "mode": "tap", "color": "red" },
-        { "id": "mode-missile", "icon": "missile", "label": "Missile Mode", "keys": "ralt+t", "scAction": "v_set_missile_mode", "mode": "tap", "color": "red" },
-        { "id": "mode-quantum", "icon": "quantum-mode", "label": "Quantum Mode", "keys": "ralt+q", "scAction": "v_set_quantum_mode", "mode": "tap", "color": "blue" },
-        { "id": "mode-scan", "icon": "scanning", "label": "Scan Mode", "keys": "ralt+v", "scAction": "v_set_scan_mode", "mode": "tap", "color": "blue" },
-        { "id": "mode-mining", "icon": "mining", "label": "Mining Mode", "keys": "ralt+m", "scAction": "v_set_mining_mode", "mode": "tap", "color": "amber" },
-        { "id": "mode-salvage", "icon": "salvage", "label": "Salvage Mode", "keys": "ralt+s", "scAction": "v_set_salvage_mode", "mode": "tap", "color": "amber" }
+        { "id": "mode-flight", "icon": "ship", "label": "Flight Mode", "state": {"group": "mode-flight", "set": true, "on": "ACTIVE"}, "keys": "ralt+f", "scAction": "v_set_flight_mode", "mode": "tap", "color": "green" },
+        { "id": "mode-guns", "icon": "power-weapons", "label": "Guns Mode", "state": {"group": "mode-guns", "set": true, "on": "ACTIVE"}, "keys": "ralt+g", "scAction": "v_set_guns_mode", "mode": "tap", "color": "red" },
+        { "id": "mode-missile", "icon": "missile", "label": "Missile Mode", "state": {"group": "mode-missile", "set": true, "on": "ACTIVE"}, "keys": "ralt+t", "scAction": "v_set_missile_mode", "mode": "tap", "color": "red" },
+        { "id": "mode-quantum", "icon": "quantum-mode", "label": "Quantum Mode", "state": {"group": "mode-quantum", "set": true, "on": "ACTIVE"}, "keys": "ralt+q", "scAction": "v_set_quantum_mode", "mode": "tap", "color": "blue" },
+        { "id": "mode-scan", "icon": "scanning", "label": "Scan Mode", "state": {"group": "mode-scan", "set": true, "on": "ACTIVE"}, "keys": "ralt+v", "scAction": "v_set_scan_mode", "mode": "tap", "color": "blue" },
+        { "id": "mode-mining", "icon": "mining", "label": "Mining Mode", "state": {"group": "mode-mining", "set": true, "on": "ACTIVE"}, "keys": "ralt+m", "scAction": "v_set_mining_mode", "mode": "tap", "color": "amber" },
+        { "id": "mode-salvage", "icon": "salvage", "label": "Salvage Mode", "state": {"group": "mode-salvage", "set": true, "on": "ACTIVE"}, "keys": "ralt+s", "scAction": "v_set_salvage_mode", "mode": "tap", "color": "amber" }
       ]
     },
     {
@@ -97,6 +97,21 @@
         { "id": "salvage-spacing-up", "icon": "salvage", "label": "Beam Spacing +", "keys": "ralt+period", "scAction": "v_salvage_increase_beam_spacing", "mode": "tap" },
         { "id": "salvage-fracture", "icon": "fracture", "label": "Fracture Beam", "voice": ["salvage fracture"], "keys": "ralt+j", "scAction": "v_salvage_focus_fracture", "mode": "tap", "color": "amber" },
         { "id": "salvage-disintegrate", "icon": "disintegrate", "label": "Disintegrate Beam", "voice": ["disintegrate", "salvage disintegrate"], "keys": "ralt+k", "scAction": "v_salvage_focus_disintegrate", "mode": "tap", "color": "amber" }
+      ]
+    },
+    {
+      "name": "Utility",
+      "buttons": [
+        { "id": "util-helmet", "icon": "helmet", "label": "Helmet", "voice": ["helmet on", "helmet off", "toggle helmet"], "gameAction": "toggleEquipHelmet", "keys": "", "mode": "tap" },
+        { "id": "util-visor", "icon": "visor", "label": "Visor Wipe", "voice": ["wipe visor", "clean visor"], "gameAction": "visor_wipe", "keys": "", "mode": "tap" },
+        { "id": "util-flashlight", "anim": "flash", "icon": "lights", "label": "Flashlight", "voice": ["torch"], "gameAction": "toggle_flashlight", "keys": "", "mode": "tap" },
+        { "id": "util-night-vision", "icon": "eye", "label": "Night Vision", "state": {"group": "night-vision"}, "voice": ["light amplification"], "gameAction": "v_light_amplification_toggle", "keys": "", "mode": "tap", "color": "green" },
+        { "id": "util-ping", "icon": "scanning", "label": "Radar Ping", "voice": ["ping", "radar ping"], "gameAction": "v_invoke_ping", "keys": "", "mode": "tap", "color": "blue" },
+        { "id": "util-hail", "icon": "chat", "label": "Hail Target", "voice": ["hail", "hail target"], "gameAction": "v_target_hail", "keys": "", "mode": "tap" },
+        { "id": "util-decoupled", "icon": "swap", "label": "Decoupled", "state": {"group": "decoupled"}, "voice": ["decouple", "decoupled mode", "coupled mode"], "gameAction": "v_ifcs_vector_decoupling_toggle", "keys": "", "mode": "tap", "color": "amber" },
+        { "id": "util-gravity", "icon": "chev-down", "label": "Gravity Comp", "state": {"group": "gravity-comp"}, "voice": ["gravity compensation"], "gameAction": "v_ifcs_gravity_compensation_toggle", "keys": "", "mode": "tap" },
+        { "id": "util-proximity", "icon": "target", "label": "Proximity Assist", "state": {"group": "proximity"}, "voice": ["proximity assist"], "gameAction": "v_ifcs_proximity_assist_toggle", "keys": "", "mode": "tap" },
+        { "id": "util-loading", "icon": "request-landing", "label": "Loading Area", "voice": ["request loading area", "loading area"], "gameAction": "v_atc_loading_area_request", "keys": "", "mode": "tap" }
       ]
     },
     {

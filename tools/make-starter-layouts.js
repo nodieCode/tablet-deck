@@ -29,8 +29,8 @@ const STARTERS = [
   },
   {
     id: "hauling-exploration", name: "Hauling & Exploration",
-    tablet: [["power-landing", "flight-assist", "targets"], ["qt-systems", "notes", "crew", "on-foot", "emotes"]],
-    phone: [["landing", "power", "flight-assist", "targets"], ["systems", "notes", "emergency", "crew", "on-foot", "emotes-1", "emotes-2"]],
+    tablet: [["power-landing", "flight-assist", "targets"], ["qt-systems", "flight-data", "notes", "crew", "on-foot", "emotes"]],
+    phone: [["landing", "power", "flight-assist", "targets"], ["systems", "flight-data", "notes", "emergency", "crew", "on-foot", "emotes-1", "emotes-2"]],
     notes: true, // a notepad panel, e.g. for which cargo goes where
   },
 ];

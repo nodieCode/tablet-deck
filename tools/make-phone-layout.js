@@ -56,6 +56,7 @@ const chrome = [
   top("top-atc", 0), top("top-chat", 1), top("top-contacts", 2), top("top-starmap", 3), top("top-mobiglas", 4),
   { type: "action", action: "theme", icon: "sliders", x: 690, y: 0, w: 44, h: 36 },
   { type: "rule", x: 0, y: 42, w: W },
+  { type: "warnings", x: 0, y: 44, w: W, h: 6 },
   { type: "divider", x: 367, y: 52, h: 318 },
 ];
 
@@ -157,6 +158,20 @@ Object.assign(panels, {
   crew: gridPanel("crew", 2),
   "on-foot": gridPanel("on-foot", 2),
 });
+panels["flight-data"] = { title: "Flight Data", elements: [{ type: "flightdata", x: 0, y: 0, w: REGION.w, h: BODY_H }] };
+// Utility: its buttons in three columns, and the jettison slider in its danger zone below.
+panels.utility = (() => {
+  const src = tablet.panels.utility.elements;
+  const slider = src.find((e) => e.type === "slider");
+  return {
+    title: "Utility",
+    elements: [
+      { type: "grid", x: 0, y: 0, w: REGION.w, h: 208, cols: 3, compact: true, buttons: src.find((e) => e.type === "grid").buttons },
+      el({ type: "danger-zone", x: 0, y: 216, w: REGION.w, h: 62 }),
+      { ...slider, x: 12, y: 222, w: 335, h: 50 },
+    ],
+  };
+})();
 // 34 emotes don't fit one phone panel; split them over two.
 const emotes = tablet.panels.emotes.elements.find((e) => e.type === "grid").buttons;
 const half = Math.ceil(emotes.length / 2);
@@ -172,7 +187,7 @@ const phone = {
     { id: "left", x: 0, y: REGION.y, w: REGION.w, h: REGION.h, pager: REGION.pager,
       panels: ["landing", "power", "flight-assist", "shields", "targets", "salvage", "mining"] },
     { id: "right", x: 375, y: REGION.y, w: REGION.w, h: REGION.h, pager: REGION.pager,
-      panels: ["systems", "emergency", "modes", "combat", "crew", "on-foot", "emotes-1", "emotes-2"] },
+      panels: ["systems", "flight-data", "emergency", "modes", "combat", "crew", "utility", "on-foot", "emotes-1", "emotes-2"] },
   ],
   panels,
 };

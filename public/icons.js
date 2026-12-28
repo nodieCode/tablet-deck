@@ -144,6 +144,10 @@ window.DECK_ICONS = {
     <rect x="32" y="12" width="4" height="4" fill="currentColor" stroke="none"/><rect x="38" y="20" width="3" height="3" fill="currentColor" stroke="none" opacity=".75"/>
     <rect x="33" y="27" width="4" height="4" fill="currentColor" stroke="none" opacity=".85"/><rect x="39" y="34" width="3" height="3" fill="currentColor" stroke="none" opacity=".6"/>`,
 
+  // Utility: a helmet, and a visor with a wiper stroke.
+  helmet: `<path d="M10 30a14 14 0 0 1 28 0v6a3 3 0 0 1-3 3H13a3 3 0 0 1-3-3Z"/><path d="M15 28h18a2 2 0 0 1 2 2v3H13v-3a2 2 0 0 1 2-2Z" opacity=".6"/>`,
+  visor: `<path d="M7 20c5-6 29-6 34 0l-3 12H10Z"/><path d="m16 30 14-12" opacity=".6"/><path d="M14 38h20"/>`,
+
   // The notepad's tools.
   pen: `<path d="M31 9 39 17 18 38 8 40l2-10Z"/><path d="m27 13 8 8" opacity=".6"/>`,
   eraser: `<path d="M27 9 40 22 24 38H15l-6-6a3 3 0 0 1 0-4.2Z"/><path d="m18 18 13 13M24 38h16" opacity=".6"/>`,

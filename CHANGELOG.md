@@ -5,6 +5,26 @@ section becomes the notes of its
 [GitHub release](https://github.com/nodieCode/tablet-deck/releases), so add one
 before tagging a release.
 
+## Unreleased
+
+With Star Citizen 5.0 connected:
+
+- **More lit buttons:** the active operator mode, Master: SCM and NAV, and
+  Engage Quantum while the drive aligns and travels light up from the game.
+- **Warning lights** along the top of the HUD light up and blink when the ship
+  warns (power, weapons, thrusters, shields, coolers, quantum drive, radar,
+  proximity, hit, missile).
+- **Flight Data panel:** speed, hydrogen and quantum fuel, shields, quantum
+  travel (destination and ETA) and the tracked contract's objective.
+- **Follow the game:** the deck turns to On Foot when you leave the seat, and to
+  Mining, Salvage or Combat in those modes, then back. A switch under Display
+  in Deck settings turns it off.
+- **Utility panel:** Helmet, Visor Wipe, Flashlight, Night Vision, Radar Ping,
+  Hail Target, Decoupled, Gravity Comp, Proximity Assist, Loading Area and a
+  slider to jettison volatile cargo, all as game actions with no keybinds.
+- Ship buttons dim while you're on foot, and game-action-only buttons dim while
+  Star Citizen isn't connected.
+
 ## 1.8.1 (2026-12-28)
 
 - **Fracture Beam and Disintegrate Beam** buttons on the Salvage panel, the

@@ -49,8 +49,9 @@ ads or tracking. Its network use is:
 - **Fonts:** the tablet's browser loads the theme fonts from Google Fonts.
 - **Star Citizen on this PC:** connected to Star Citizen 5.0, the server talks
   to the game's own Telemetry API on `127.0.0.1`: it sends the actions you tap
-  and reads the game's telemetry. Only one on/off per lit button goes from it
-  to your paired tablets; the rest is dropped on the PC. The game's passphrase
+  and reads the game's telemetry. Only what the deck shows goes from it to
+  your paired tablets (lit buttons, warning lights, seated and operator mode,
+  flight data); your location, health, money and name are dropped on the PC. The game's passphrase
   stays in `config.json`.
 
 Fan project. Not affiliated with, endorsed or supported by Roberts Space Industries or Cloud Imperium Games.

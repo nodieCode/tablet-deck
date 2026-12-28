@@ -140,6 +140,13 @@
       "w": 734
     },
     {
+      "type": "warnings",
+      "x": 0,
+      "y": 44,
+      "w": 734,
+      "h": 6
+    },
+    {
       "type": "divider",
       "x": 367,
       "y": 52,
@@ -179,7 +186,9 @@
         "emergency",
         "crew",
         "on-foot",
+        "flight-data",
         "combat",
+        "utility",
         "emotes-1",
         "emotes-2"
       ]
@@ -211,6 +220,11 @@
               "voice": [
                 "salvage mode"
               ],
+              "state": {
+                "group": "mode-salvage",
+                "set": true,
+                "on": "ACTIVE"
+              },
               "keys": "ralt+s",
               "scAction": "v_set_salvage_mode",
               "mode": "tap",
@@ -250,6 +264,11 @@
                 "scanning mode",
                 "scanner"
               ],
+              "state": {
+                "group": "mode-scan",
+                "set": true,
+                "on": "ACTIVE"
+              },
               "keys": "ralt+v",
               "scAction": "v_set_scan_mode",
               "mode": "tap",
@@ -390,6 +409,10 @@
                 "jump"
               ],
               "voiceMs": 1500,
+              "state": {
+                "group": "quantum",
+                "set": true
+              },
               "keys": "b",
               "mode": "hold",
               "color": "blue"
@@ -401,6 +424,11 @@
               "voice": [
                 "flight mode"
               ],
+              "state": {
+                "group": "mode-flight",
+                "set": true,
+                "on": "ACTIVE"
+              },
               "keys": "ralt+f",
               "scAction": "v_set_flight_mode",
               "mode": "tap",
@@ -1189,6 +1217,11 @@
               "voice": [
                 "flight mode"
               ],
+              "state": {
+                "group": "mode-flight",
+                "set": true,
+                "on": "ACTIVE"
+              },
               "keys": "ralt+f",
               "scAction": "v_set_flight_mode",
               "mode": "tap",
@@ -1203,6 +1236,11 @@
                 "guns mode",
                 "gun mode"
               ],
+              "state": {
+                "group": "mode-guns",
+                "set": true,
+                "on": "ACTIVE"
+              },
               "keys": "ralt+g",
               "scAction": "v_set_guns_mode",
               "mode": "tap",
@@ -1216,6 +1254,11 @@
                 "missile mode",
                 "missiles mode"
               ],
+              "state": {
+                "group": "mode-missile",
+                "set": true,
+                "on": "ACTIVE"
+              },
               "keys": "ralt+t",
               "scAction": "v_set_missile_mode",
               "mode": "tap",
@@ -1228,6 +1271,11 @@
               "voice": [
                 "quantum mode"
               ],
+              "state": {
+                "group": "mode-quantum",
+                "set": true,
+                "on": "ACTIVE"
+              },
               "keys": "ralt+q",
               "scAction": "v_set_quantum_mode",
               "mode": "tap",
@@ -1242,6 +1290,11 @@
                 "scanning mode",
                 "scanner"
               ],
+              "state": {
+                "group": "mode-scan",
+                "set": true,
+                "on": "ACTIVE"
+              },
               "keys": "ralt+v",
               "scAction": "v_set_scan_mode",
               "mode": "tap",
@@ -1251,6 +1304,11 @@
               "id": "op-mining",
               "icon": "mining",
               "label": "Mining",
+              "state": {
+                "group": "mode-mining",
+                "set": true,
+                "on": "ACTIVE"
+              },
               "keys": "ralt+m",
               "scAction": "v_set_mining_mode",
               "mode": "tap",
@@ -1263,6 +1321,11 @@
               "voice": [
                 "salvage mode"
               ],
+              "state": {
+                "group": "mode-salvage",
+                "set": true,
+                "on": "ACTIVE"
+              },
               "keys": "ralt+s",
               "scAction": "v_set_salvage_mode",
               "mode": "tap",
@@ -1282,6 +1345,10 @@
             "jump"
           ],
           "voiceMs": 1500,
+          "state": {
+            "group": "quantum",
+            "set": true
+          },
           "keys": "b",
           "mode": "hold",
           "color": "blue",
@@ -1565,6 +1632,11 @@
                 "scm mode",
                 "combat mode"
               ],
+              "state": {
+                "group": "master-scm",
+                "set": true,
+                "on": "ACTIVE"
+              },
               "keys": "ralt+insert",
               "scAction": "v_master_mode_set_scm",
               "mode": "tap",
@@ -1579,6 +1651,11 @@
                 "nav mode",
                 "navigation mode"
               ],
+              "state": {
+                "group": "master-nav",
+                "set": true,
+                "on": "ACTIVE"
+              },
               "keys": "ralt+np_period",
               "scAction": "v_master_mode_set_nav",
               "mode": "tap",
@@ -2011,6 +2088,11 @@
               "voice": [
                 "flight mode"
               ],
+              "state": {
+                "group": "mode-flight",
+                "set": true,
+                "on": "ACTIVE"
+              },
               "keys": "ralt+f",
               "scAction": "v_set_flight_mode",
               "mode": "tap",
@@ -2025,6 +2107,11 @@
                 "guns mode",
                 "gun mode"
               ],
+              "state": {
+                "group": "mode-guns",
+                "set": true,
+                "on": "ACTIVE"
+              },
               "keys": "ralt+g",
               "scAction": "v_set_guns_mode",
               "mode": "tap",
@@ -2038,6 +2125,11 @@
                 "missile mode",
                 "missiles mode"
               ],
+              "state": {
+                "group": "mode-missile",
+                "set": true,
+                "on": "ACTIVE"
+              },
               "keys": "ralt+t",
               "scAction": "v_set_missile_mode",
               "mode": "tap",
@@ -2050,6 +2142,11 @@
               "voice": [
                 "quantum mode"
               ],
+              "state": {
+                "group": "mode-quantum",
+                "set": true,
+                "on": "ACTIVE"
+              },
               "keys": "ralt+q",
               "scAction": "v_set_quantum_mode",
               "mode": "tap",
@@ -2064,6 +2161,11 @@
                 "scanning mode",
                 "scanner"
               ],
+              "state": {
+                "group": "mode-scan",
+                "set": true,
+                "on": "ACTIVE"
+              },
               "keys": "ralt+v",
               "scAction": "v_set_scan_mode",
               "mode": "tap",
@@ -2073,6 +2175,11 @@
               "id": "md-mining",
               "icon": "mining",
               "label": "Mining",
+              "state": {
+                "group": "mode-mining",
+                "set": true,
+                "on": "ACTIVE"
+              },
               "keys": "ralt+m",
               "scAction": "v_set_mining_mode",
               "mode": "tap",
@@ -2085,6 +2192,11 @@
               "voice": [
                 "salvage mode"
               ],
+              "state": {
+                "group": "mode-salvage",
+                "set": true,
+                "on": "ACTIVE"
+              },
               "keys": "ralt+s",
               "scAction": "v_set_salvage_mode",
               "mode": "tap",
@@ -2384,6 +2496,188 @@
               "color": "red"
             }
           ]
+        }
+      ]
+    },
+    "flight-data": {
+      "title": "Flight Data",
+      "elements": [
+        {
+          "type": "flightdata",
+          "x": 0,
+          "y": 0,
+          "w": 359,
+          "h": 278
+        }
+      ]
+    },
+    "utility": {
+      "title": "Utility",
+      "elements": [
+        {
+          "type": "grid",
+          "x": 0,
+          "y": 0,
+          "w": 359,
+          "h": 208,
+          "cols": 3,
+          "compact": true,
+          "buttons": [
+            {
+              "id": "ut-helmet",
+              "icon": "helmet",
+              "label": "Helmet",
+              "voice": [
+                "helmet on",
+                "helmet off",
+                "toggle helmet"
+              ],
+              "gameAction": "toggleEquipHelmet",
+              "keys": "",
+              "mode": "tap"
+            },
+            {
+              "id": "ut-visor",
+              "icon": "visor",
+              "label": "Visor Wipe",
+              "voice": [
+                "wipe visor",
+                "clean visor"
+              ],
+              "gameAction": "visor_wipe",
+              "keys": "",
+              "mode": "tap"
+            },
+            {
+              "id": "ut-flashlight",
+              "anim": "flash",
+              "icon": "lights",
+              "label": "Flashlight",
+              "voice": [
+                "torch"
+              ],
+              "gameAction": "toggle_flashlight",
+              "keys": "",
+              "mode": "tap"
+            },
+            {
+              "id": "ut-night-vision",
+              "icon": "eye",
+              "label": "Night Vision",
+              "state": {
+                "group": "night-vision"
+              },
+              "voice": [
+                "light amplification"
+              ],
+              "gameAction": "v_light_amplification_toggle",
+              "keys": "",
+              "mode": "tap",
+              "color": "green"
+            },
+            {
+              "id": "ut-ping",
+              "icon": "scanning",
+              "label": "Radar Ping",
+              "voice": [
+                "ping",
+                "radar ping"
+              ],
+              "gameAction": "v_invoke_ping",
+              "keys": "",
+              "mode": "tap",
+              "color": "blue"
+            },
+            {
+              "id": "ut-hail",
+              "icon": "chat",
+              "label": "Hail Target",
+              "voice": [
+                "hail",
+                "hail target"
+              ],
+              "gameAction": "v_target_hail",
+              "keys": "",
+              "mode": "tap"
+            },
+            {
+              "id": "ut-decoupled",
+              "icon": "swap",
+              "label": "Decoupled",
+              "state": {
+                "group": "decoupled"
+              },
+              "voice": [
+                "decouple",
+                "decoupled mode",
+                "coupled mode"
+              ],
+              "gameAction": "v_ifcs_vector_decoupling_toggle",
+              "keys": "",
+              "mode": "tap",
+              "color": "amber"
+            },
+            {
+              "id": "ut-gravity",
+              "icon": "chev-down",
+              "label": "Gravity Comp",
+              "state": {
+                "group": "gravity-comp"
+              },
+              "voice": [
+                "gravity compensation"
+              ],
+              "gameAction": "v_ifcs_gravity_compensation_toggle",
+              "keys": "",
+              "mode": "tap"
+            },
+            {
+              "id": "ut-proximity",
+              "icon": "target",
+              "label": "Proximity Assist",
+              "state": {
+                "group": "proximity"
+              },
+              "voice": [
+                "proximity assist"
+              ],
+              "gameAction": "v_ifcs_proximity_assist_toggle",
+              "keys": "",
+              "mode": "tap"
+            },
+            {
+              "id": "ut-loading",
+              "icon": "request-landing",
+              "label": "Loading Area",
+              "voice": [
+                "request loading area",
+                "loading area"
+              ],
+              "gameAction": "v_atc_loading_area_request",
+              "keys": "",
+              "mode": "tap"
+            }
+          ]
+        },
+        {
+          "type": "danger-zone",
+          "x": 0,
+          "y": 216,
+          "w": 359,
+          "h": 62
+        },
+        {
+          "type": "slider",
+          "id": "ut-jettison",
+          "label": "Slide to jettison cargo",
+          "voice": false,
+          "gameAction": "v_jettison_volatile_cargo",
+          "keys": "",
+          "mode": "tap",
+          "x": 12,
+          "y": 222,
+          "w": 335,
+          "h": 50
         }
       ]
     },

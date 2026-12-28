@@ -328,3 +328,36 @@ body.canvas-mode { overflow: hidden; }
 .compact .np-page { min-width: 26px; font-size: 11px; }
 .compact .np-tool svg { width: 18px; height: 18px; }
 .compact .np-ink i { width: 14px; height: 14px; }
+
+/* Star Citizen 5.0 connected: the warning strip, the flight data panel, and buttons that
+   can't work right now (dimmed, but still pressable: the PC decides). */
+.hud-warnings { display: flex; justify-content: space-between; gap: 6px; visibility: hidden; }
+html[data-game] .hud-warnings { visibility: visible; }
+.hud-warn { display: inline-flex; align-items: center; gap: 4px; font: 600 8px/1 var(--font-body); letter-spacing: .12em; color: var(--dim); opacity: .55; }
+.hud-warn i { width: 6px; height: 6px; border-radius: 50%; background: var(--line-hi); }
+.hud-warn.on { color: var(--amber); opacity: 1; }
+.hud-warn.on i { background: var(--amber); box-shadow: 0 0 6px var(--amber); animation: warn-blink 1s steps(2, start) infinite; }
+@keyframes warn-blink { to { opacity: .35; } }
+.compact .hud-warn b { display: none; }
+.compact .hud-warn i { width: 5px; height: 5px; }
+
+.hud-flightdata { display: flex; flex-direction: column; gap: 10px; overflow: hidden; }
+.hud-flightdata .hud-header { margin-top: 6px; }
+.fd-row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 12px; padding: 8px 12px; border: 1px solid var(--line); background: color-mix(in srgb, var(--panel) 60%, transparent); }
+.fd-label { font: 600 11px/1 var(--font-body); letter-spacing: .14em; text-transform: uppercase; color: var(--dim); }
+.fd-value { font: 600 20px/1 var(--font-body); color: var(--text); text-align: right; }
+.fd-bar { grid-column: 1 / -1; height: 4px; background: var(--line); }
+.fd-bar i { display: block; height: 100%; background: var(--accent); }
+.fd-title { margin: 0; font: 600 15px/1.3 var(--font-body); color: var(--text); }
+.fd-objective { margin: 0; font: 500 13px/1.4 var(--font-body); color: var(--dim); }
+.fd-empty { margin: auto 20px; text-align: center; font: 500 14px/1.5 var(--font-body); color: var(--dim); }
+.compact .hud-flightdata { gap: 3px; }
+.compact .hud-flightdata .hud-header { margin-top: 2px; }
+.compact .fd-row { padding: 3px 8px; gap: 2px 8px; }
+.compact .fd-label { font-size: 9px; }
+.compact .fd-value { font-size: 13px; }
+.compact .fd-bar { height: 2px; }
+.compact .fd-title { font-size: 12px; }
+.compact .fd-objective { font-size: 11px; line-height: 1.25; }
+
+.hud-btn.unavailable { opacity: .38; filter: saturate(.4); }

@@ -111,7 +111,14 @@
         c.classList.add("drain");
         c.style.strokeDashoffset = CIRC;
         clearTimeout(t._tm);
-        t._tm = setTimeout(() => { t.classList.remove("fx-on"); setState(t, t._idle); }, t.classList.contains("fx-on") ? 1500 : 0);
+        t._tm = setTimeout(() => { t.classList.toggle("fx-on", Boolean(t._lit)); setState(t, t._lit ? "ENGAGED" : t._idle); }, t.classList.contains("fx-on") ? 1500 : 0);
+      },
+      // Lit from the game while the drive aligns or travels (Star Citizen 5.0 connected).
+      show(t, on) {
+        t._lit = on;
+        if (t.classList.contains("fx-charging")) return;
+        t.classList.toggle("fx-on", on);
+        setState(t, on ? "ENGAGED" : t._idle);
       },
     },
 

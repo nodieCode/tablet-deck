@@ -100,7 +100,8 @@ Canvas layouts (`hud.json` and friends) place each element at `x`, `y`, `w`, `h`
 in canvas pixels; elements in a panel are relative to their half. Element types
 include `button`, `header`, `switch` (with `when` to show elements per mode),
 `menu`, `slider`, `grid`, `notepad` (a pad to draw and type on; its `id` names where
-its notes are kept on the device) and decorations. `star-citizen.json` is an older tabbed
+its notes are kept on the device), `warnings` (the ship's warning lights) and
+`flightdata` (the Flight Data panel), both filled from the game, and decorations. `star-citizen.json` is an older tabbed
 grid layout.
 
 Button fields:
@@ -116,7 +117,7 @@ Button fields:
 | `anim` | press animation: `flash`, `ripple`, `gear`, `charge`, `burst`, `glow`, `recoil`, `streak`, `doors`, `lock`, `hazard`, `timed` |
 | `voice` | extra voice phrases, or `false` to leave the button out of voice commands |
 | `scAction` | Star Citizen action name; if a keybind file in `actionmaps` binds it, that key wins |
-| `gameAction` | the game action a tap triggers when game actions are on, for buttons without an `scAction` or where the game names the action differently; otherwise `scAction` is used. Not part of the keybind profile |
+| `gameAction` | the game action a tap triggers when game actions are on, for buttons without an `scAction` or where the game names the action differently; otherwise `scAction` is used. Not part of the keybind profile. With a `gameAction`, `keys` may be `""`: the button then only works with Star Citizen 5.0 connected |
 | `state` | makes the button light up while something is on: `{ "group": "doors" }` flips the group on each press, `"set": true` / `false` turns it on or off (Open/Close Doors), and `"on"` replaces the word shown while lit (default `ON`). Buttons in the same group share the state; the server keeps it (see "Lit buttons" in the README) |
 
 Key names: `a`-`z`, `0`-`9`, `f1`-`f24`, `np_0`-`np_9`, `np_period`, `np_add`,
@@ -175,9 +176,12 @@ so check the deck (`?demo`) and the window in the new language.
 `127.0.0.1:2942`, RSI's [Star Citizen SDK](https://github.com/cig-oss/starcitizen-sdk),
 `docs/telemetry-service.md` and `api.proto`) with Node's own `http2` and a few
 lines of Protocol Buffers. Only `ListTriggerableActions` and `TriggerGameAction`
-are used, plus `TelemetryStream` for lit buttons: `gameStates()` turns each
-frame's vehicle state into on/off per button group, and nothing else from the
-stream is kept or sent. A tap or timed press goes there when the button's `gameAction` (or
+are used, plus `TelemetryStream`: `gameStates()` turns each frame into on/off per
+button group (lit buttons, `mode-*`, `master-*`, `quantum`, `warn-*`; the groups
+in `GAME_ONLY` are lit only by the game), `flightData()` and `readContract()`
+make the Flight Data panel, and the context says whether the player is seated
+and in which operator mode. Nothing else from the stream is kept or sent; see
+the telemetry rule in AGENTS.md before passing anything new to tablets. A tap or timed press goes there when the button's `gameAction` (or
 `scAction`) is in the game's list; holds, and everything when the service
 doesn't answer, press keys. The game's list changes with patches, so check new
 buttons' names against `ListTriggerableActions` (third-party tools such as
@@ -186,7 +190,7 @@ city028/sc-telemetry publish a captured `actions.json`).
 To try it without the game, run a stand-in gRPC server on another port, set
 `telemetryPort` and `telemetryPassphrase` in `config.json`, and use the dry-run
 server, which logs game actions instead of sending them. The SDK's Developer
-Terms apply (see AGENTS.md): only on/off per button group may reach tablets.
+Terms apply (see AGENTS.md).
 
 ## The keybind profile
 

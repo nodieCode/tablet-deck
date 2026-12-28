@@ -298,6 +298,17 @@
   $("swipeBtn").onclick = () => applySwipe(!swipeOn());
   $("swipeBtn").setAttribute("aria-checked", String(swipeOn()));
 
+  // Follow the game: with Star Citizen 5.0 connected, the deck turns to On Foot when you
+  // leave the seat, to Mining or Salvage in those modes, and back. Per device; on by default.
+  const followKey = `follow-${device}`;
+  const followOn = () => store.get(followKey) !== "off";
+  $("followBtn").onclick = () => {
+    store.set(followKey, followOn() ? "off" : "on");
+    $("followBtn").setAttribute("aria-checked", String(followOn()));
+    applyContext();
+  };
+  $("followBtn").setAttribute("aria-checked", String(followOn()));
+
   // Night mode dims the whole deck for playing in a dark room; each device remembers it.
   function applyNight(on) {
     document.documentElement.toggleAttribute("data-night", on);
@@ -370,9 +381,20 @@
       if (msg.t === "blocked") { toast("Star Citizen not focused"); buzz([30, 60, 30]); }
       // The game itself turned a game action down: a menu or cutscene, or not in that seat.
       else if (msg.t === "refused") { toast("Star Citizen didn't take that right now", 2200); buzz([30, 60, 30]); }
-      else if (msg.t === "hello") { applyVoiceStatus(msg.voiceStatus || { state: msg.voice ? "ready" : "off" }); states = msg.states || {}; showStates(); }
+      else if (msg.t === "hello") {
+        applyVoiceStatus(msg.voiceStatus || { state: msg.voice ? "ready" : "off" });
+        states = msg.states || {};
+        showStates();
+        gameFlight = msg.flight || null;
+        showFlight();
+        gameContext = msg.context || null;
+        applyContext();
+      }
       else if (msg.t === "state") { states[msg.group] = msg.on; showStates(msg.group); }
       else if (msg.t === "states") { states = msg.states || {}; showStates(); }
+      else if (msg.t === "context") { gameContext = msg.context || null; applyContext(); }
+      else if (msg.t === "flight") { gameFlight = msg.flight || null; showFlight(); }
+      else if (msg.t === "needs-game") { toast("Connect Star Citizen 5.0 on the PC for this button", 2600); buzz([30, 60, 30]); }
       else if (msg.t === "voice-status") applyVoiceStatus(msg);
       else if (msg.t === "heard") toast(tr("Heard: {0}", msg.text || tr(msg.label)));
       else if (msg.t === "unheard") toast("Didn't catch that");
@@ -435,11 +457,38 @@
     for (const el of document.querySelectorAll("[data-state-group]")) {
       if (group === undefined || el.dataset.stateGroup === group) el._showState(lightsOn() && Boolean(states[el.dataset.stateGroup]), group !== undefined && lightsOn());
     }
+    // The warning strip isn't button lights: it shows whatever that switch says.
+    for (const el of document.querySelectorAll("[data-warn]")) {
+      if (group === undefined || el.dataset.warn === group) el.classList.toggle("on", Boolean(states[el.dataset.warn]));
+    }
+  }
+
+  // ---------- Star Citizen 5.0 connected ----------
+
+  // What the PC passes on from the game: the context (seated or not, and the operator
+  // mode) and the flight data panel's numbers. Null while the game isn't connected.
+  let gameContext = null, gameFlight = null;
+  function showFlight() {
+    for (const el of document.querySelectorAll(".hud-flightdata")) el._update(gameFlight);
+  }
+  // Ship buttons dim on foot, and buttons that only exist as game actions dim while the
+  // game isn't connected; they still send, the PC decides. Then the deck follows along.
+  function applyContext() {
+    document.documentElement.toggleAttribute("data-game", Boolean(gameContext));
+    for (const el of document.querySelectorAll("[data-game-name]")) markAvailable(el);
+    if (deckCanvas && gameContext && followOn()) deckCanvas.follow(gameContext);
+  }
+  function markAvailable(el) {
+    const onFoot = Boolean(gameContext && !gameContext.seated);
+    el.classList.toggle("unavailable", (onFoot && el.dataset.gameName.startsWith("v_")) || (!gameContext && el.dataset.keyless === "1"));
   }
   // Demo mode has no PC, so presses change the state here, the way server.js does.
   function demoState(btn) {
     const s = btn.state;
     states[s.group] = typeof s.set === "boolean" ? s.set : !states[s.group];
+    // A mode or master mode replaces the one before, as in the game.
+    const kind = /^(mode|master)-/.exec(s.group);
+    if (kind && states[s.group]) for (const g of Object.keys(states)) if (g !== s.group && g.startsWith(kind[0])) { states[g] = false; showStates(g); }
     showStates(s.group);
   }
   function resetStates() {
@@ -449,6 +498,9 @@
 
   function bindButton(el, btn) {
     const fx = window.DeckFX.attach(el, btn);
+    el.dataset.gameName = btn.gameAction || btn.scAction || "";
+    if (btn.keys === "") el.dataset.keyless = "1";
+    markAvailable(el);
     if (btn.state && typeof btn.state.group === "string") {
       el.dataset.stateGroup = btn.state.group;
       el._showState = fx.show;
@@ -666,6 +718,8 @@
       deckCanvas = window.renderCanvas(layout, {
         send, bindButton, bindTalk, buzz, store, refreshStatus, openPicker, openVoiceHelp, toggleFullscreen,
         deckIcon: window.deckIcon,
+        stateOf: (group) => Boolean(states[group]),
+        flight: () => gameFlight,
         emblemHtml: () => emblemSvg((themeById[document.documentElement.dataset.theme] || THEMES[0]).emblem),
       });
     } else {
