@@ -90,6 +90,12 @@
     "Long press": ["Pulsación larga", "Appui long", "Lang drücken"],
 
     // ---------- Star Citizen 5.0 connected ----------
+    "Quantum arrival alert": ["Aviso de llegada cuántica", "Alerte d'arrivée quantique", "Quantum-Ankunftsalarm"],
+    "A message and a beep 10 s before a quantum jump ends, with Star Citizen 5.0 connected.": ["Un mensaje y un pitido 10 s antes de que termine un salto cuántico, con Star Citizen 5.0 conectado.", "Un message et un bip 10 s avant la fin d'un saut quantique, avec Star Citizen 5.0 connecté.", "Eine Meldung und ein Piepton 10 s vor Ende eines Quantensprungs, mit verbundenem Star Citizen 5.0."],
+    "Arriving at {0} in {1} s": ["Llegada a {0} en {1} s", "Arrivée à {0} dans {1} s", "Ankunft bei {0} in {1} s"],
+    "Arriving in {0} s": ["Llegada en {0} s", "Arrivée dans {0} s", "Ankunft in {0} s"],
+    "Arrived at {0}": ["Has llegado a {0}", "Arrivé à {0}", "Angekommen bei {0}"],
+    "Arrived": ["Has llegado", "Arrivé", "Angekommen"],
     "Follow the game": ["Seguir al juego", "Suivre le jeu", "Dem Spiel folgen"],
     "With Star Citizen 5.0 connected, turn to On Foot, Mining, Salvage or Combat when you do, and back.": ["Con Star Citizen 5.0 conectado, pasa a A pie, Minería, Recuperación o Combate cuando tú lo haces, y vuelve.", "Avec Star Citizen 5.0 connecté, passe à À pied, Minage, Récupération ou Combat quand vous le faites, puis revient.", "Mit verbundenem Star Citizen 5.0 zu Zu Fuß, Bergbau, Bergung oder Kampf wechseln, wenn du es tust, und zurück."],
     "Connect Star Citizen 5.0 on the PC for this button": ["Conecta Star Citizen 5.0 en el PC para este botón", "Connectez Star Citizen 5.0 sur le PC pour ce bouton", "Verbinde Star Citizen 5.0 am PC für diese Taste"],
@@ -382,7 +388,7 @@
   if (!known(lang)) lang = "en";
   document.documentElement.lang = lang;
 
-  // Translates English text; "{0}" takes the first extra argument. Phone layouts' names end
+  // Translates English text; "{0}", "{1}" take the extra arguments. Phone layouts' names end
   // in " (iPhone)", which stays after the translated name.
   function t(text, ...args) {
     let out = text;
@@ -391,7 +397,7 @@
       if (row) out = row[COLUMN[lang]];
       else if (text.endsWith(" (iPhone)") && T[text.slice(0, -9)]) out = `${T[text.slice(0, -9)][COLUMN[lang]]} (iPhone)`;
     }
-    return args.length ? String(out).replace("{0}", args[0]) : out;
+    return args.length ? String(out).replace(/\{(\d)\}/g, (m, i) => (args[i] !== undefined ? args[i] : m)) : out;
   }
 
   // Translates the page's fixed text (Deck settings, the intro, the voice list) outside the

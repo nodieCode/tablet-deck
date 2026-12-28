@@ -470,6 +470,61 @@
   let gameContext = null, gameFlight = null;
   function showFlight() {
     for (const el of document.querySelectorAll(".hud-flightdata")) el._update(gameFlight);
+    watchQuantum();
+  }
+
+  // Quantum arrival alert: a message, a beep and (where the browser can) a buzz 10 s before
+  // a quantum jump ends, and a message on arrival. Only a display: it never presses anything.
+  const arrivalKey = `arrival-${device}`;
+  const arrivalOn = () => store.get(arrivalKey) !== "off";
+  $("arrivalBtn").onclick = () => {
+    store.set(arrivalKey, arrivalOn() ? "off" : "on");
+    $("arrivalBtn").setAttribute("aria-checked", String(arrivalOn()));
+  };
+  $("arrivalBtn").setAttribute("aria-checked", String(arrivalOn()));
+  let jump = null; // { warned, destination } while traveling
+  function watchQuantum() {
+    const f = gameFlight;
+    if (f && f.qt === "traveling") {
+      if (!jump) jump = { warned: false, destination: f.destination || "" };
+      if (f.destination) jump.destination = f.destination;
+      if (!jump.warned && typeof f.eta === "number" && f.eta <= 10) {
+        jump.warned = true;
+        if (arrivalOn()) {
+          toast(jump.destination ? tr("Arriving at {0} in {1} s", jump.destination, f.eta) : tr("Arriving in {0} s", f.eta), 4000);
+          beep([880, 1175]);
+          buzz([120, 80, 120]);
+        }
+      }
+      return;
+    }
+    if (jump && f && f.qt) {
+      if (arrivalOn()) {
+        toast(jump.destination ? tr("Arrived at {0}", jump.destination) : tr("Arrived"), 3000);
+        beep([1175]);
+        buzz(60);
+      }
+    }
+    jump = null;
+  }
+  // Short tones through the Web Audio API. Browsers only allow sound after a tap, which
+  // every deck has had by the time a jump ends; until then it stays silent.
+  let audio = null;
+  function beep(tones) {
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      if (audio.state === "suspended") audio.resume();
+      tones.forEach((hz, i) => {
+        const osc = audio.createOscillator(), gain = audio.createGain(), at = audio.currentTime + i * 0.18;
+        osc.frequency.value = hz;
+        gain.gain.setValueAtTime(0.0001, at);
+        gain.gain.exponentialRampToValueAtTime(0.2, at + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.16);
+        osc.connect(gain).connect(audio.destination);
+        osc.start(at);
+        osc.stop(at + 0.17);
+      });
+    } catch { /* no sound on this browser */ }
   }
   // Ship buttons dim on foot, and buttons that only exist as game actions dim while the
   // game isn't connected; they still send, the PC decides. Then the deck follows along.
@@ -481,7 +536,7 @@
   // The demo has no game, so it plays one: seated in a ship with sample flight data and a
   // tracked contract, its speed drifting a little. Clearly made up, so visitors can see
   // what Flight Data, the warning strip and Follow the game do.
-  let demoTimer = null;
+  let demoTimer = null, demoJump = null; // demoJump: seconds left of a pretend quantum jump
   function startDemoGame() {
     if (demoTimer) return;
     gameContext = { seated: true, mode: "flight" };
@@ -490,8 +545,13 @@
     let t = 0;
     const tick = () => {
       t += 1;
+      // Engage Quantum starts a 15 s pretend jump, so the arrival alert can be tried.
+      const traveling = demoJump !== null;
+      if (traveling && --demoJump < 0) { demoJump = null; states.quantum = false; showStates("quantum"); }
       gameFlight = {
-        speed: Math.round(212 + 18 * Math.sin(t / 3)), hydrogen: 76, quantumFuel: 64, shields: 92, qt: "idle",
+        speed: traveling ? 283000 : Math.round(212 + 18 * Math.sin(t / 3)), hydrogen: 76, quantumFuel: traveling ? 61 : 64, shields: 92,
+        qt: demoJump !== null ? "traveling" : "idle",
+        ...(demoJump !== null ? { destination: "Port Tressler", eta: demoJump } : {}),
         contract: { title: "Haul cargo to Port Tressler", objective: "Deliver 2/4 crates to Port Tressler", done: 1, total: 3 },
       };
       showFlight();
@@ -514,6 +574,7 @@
     const kind = /^(mode|master)-/.exec(s.group);
     if (kind && states[s.group]) for (const g of Object.keys(states)) if (g !== s.group && g.startsWith(kind[0])) { states[g] = false; showStates(g); }
     showStates(s.group);
+    if (s.group === "quantum" && states.quantum && gameContext && demoJump === null) demoJump = 15;
     // ...and warns of the ground nearby while the gear is down, to show the warning strip.
     if (s.group === "gear" && gameContext) { states["warn-prox"] = Boolean(states.gear); showStates("warn-prox"); }
     // The demo's pretend game changes operator mode too, so Follow the game can be tried.

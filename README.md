@@ -329,6 +329,10 @@ Proximity Assist and Night Vision. [Lit buttons](#lit-buttons) has the details.
 - **Flight Data**, a panel after QT/Systems: speed, hydrogen and quantum fuel,
   shields, quantum travel (state, destination, ETA) and the contract you track
   (its title, current objective and progress).
+- **Quantum arrival alert** (on by default, under **Display** in Deck
+  settings): 10 seconds before a quantum jump ends, the tablet shows "Arriving
+  at … in 10 s" with a beep (and a buzz on Android; iPads and iPhones can't
+  vibrate from a web page), and a message when you arrive.
 - **Follow the game** (on by default, under **Display** in Deck settings): the
   deck turns to On Foot when you leave the seat, and to Mining, Salvage or
   Combat in those operator modes (the Prospector and Vulture panels in their
@@ -518,6 +522,8 @@ in **Deck settings**. Each tablet remembers its own. Under **Display**:
   them while they're on.
 - **Follow the game** (Star Citizen 5.0 connected) turns the deck to On Foot,
   Mining, Salvage or Combat when you do, and back.
+- **Quantum arrival alert** (Star Citizen 5.0 connected): a message and a beep
+  10 seconds before a quantum jump ends.
 
 <p align="center">
   <img src="docs/themes.jpg" alt="The deck in all 12 manufacturer themes" width="100%">

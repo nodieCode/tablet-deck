@@ -7,6 +7,10 @@ before tagging a release.
 
 ## Unreleased
 
+- **Quantum arrival alert:** with Star Citizen 5.0 connected, the tablet shows
+  "Arriving at … in 10 s" with a beep (and a buzz on Android) before a quantum
+  jump ends, and a message on arrival. A switch under Display in Deck settings
+  turns it off. In the demo, Engage Quantum makes a pretend 15 s jump to try it.
 - The **Try it** demo now plays a pretend game: sample flight data, a tracked
   contract, a warning light while the gear is down, and Follow the game when
   you switch operator modes.
