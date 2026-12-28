@@ -343,8 +343,8 @@ static class Lang
         { "Install keybind profile...", new[] { "Instalar perfil de teclas...", "Installer le profil de touches...", "Tastenprofil installieren..." } },
         { "Language", new[] { "Idioma", "Langue", "Sprache" } },
         { "GAME ACTIONS", new[] { "ACCIONES DEL JUEGO", "ACTIONS DU JEU", "SPIELAKTIONEN" } },
-        { "Use Star Citizen's game actions (5.0 and later)", new[] { "Usar las acciones de Star Citizen (5.0 o posterior)", "Actions de Star Citizen (5.0 et plus)", "Spielaktionen von Star Citizen (ab 5.0)" } },
-        { "Buttons the game knows go to it as game actions; the rest still press keys.", new[] { "Los botones que el juego conoce van como acciones del juego; el resto sigue pulsando teclas.", "Les boutons que le jeu connaît passent par ses actions ; les autres appuient toujours sur des touches.", "Tasten, die das Spiel kennt, gehen als Spielaktionen hin; der Rest drückt weiter Tasten." } },
+        { "Connect to Star Citizen (5.0 and later)", new[] { "Conectar con Star Citizen (5.0 o posterior)", "Connecter à Star Citizen (5.0 et plus)", "Mit Star Citizen verbinden (ab 5.0)" } },
+        { "Taps go to the game as game actions where it takes them, and button lights follow the game.", new[] { "Las pulsaciones van al juego como acciones donde las acepta, y las luces de los botones siguen al juego.", "Les appuis passent par les actions du jeu quand il les accepte, et les voyants suivent le jeu.", "Tipps gehen als Spielaktionen ans Spiel, wo es sie annimmt, und die Tastenbeleuchtung folgt dem Spiel." } },
         { "In the game: Options > Comms, FOIP, VR & Head Tracking. Turn on Game Telemetry and Game Telemetry Actions, then copy the passphrase here.", new[] { "En el juego: Opciones > Comms, FOIP, VR & Head Tracking. Activa Game Telemetry y Game Telemetry Actions y copia aquí la contraseña.", "Dans le jeu : Options > Comms, FOIP, VR & Head Tracking. Activez Game Telemetry et Game Telemetry Actions, puis copiez la phrase secrète ici.", "Im Spiel: Optionen > Comms, FOIP, VR & Head Tracking. Game Telemetry und Game Telemetry Actions einschalten, dann die Passphrase hier einfügen." } },
         { "Game telemetry passphrase", new[] { "Contraseña de telemetría", "Phrase secrète de télémétrie", "Telemetrie-Passphrase" } },
         { "Stays on this PC, in config.json.", new[] { "Se queda en este PC, en config.json.", "Reste sur ce PC, dans config.json.", "Bleibt auf diesem PC, in config.json." } },
@@ -2862,8 +2862,8 @@ class SettingsWindow : HudDialog
         // Star Citizen 5.0's own way in (its Telemetry API): taps become game actions, so they
         // need no keybinds and reach the game whichever window is in front.
         Panel("GAME ACTIONS", 16, 536, 768, 108);
-        gameActions = Switch("Use Star Citizen's game actions (5.0 and later)", GetBool("gameActions", false), 32, 566, 376);
-        gameActions.Tip = "Buttons the game knows go to it as game actions; the rest still press keys.";
+        gameActions = Switch("Connect to Star Citizen (5.0 and later)", GetBool("gameActions", false), 32, 566, 376);
+        gameActions.Tip = "Taps go to the game as game actions where it takes them, and button lights follow the game.";
         gameActions.Click = delegate { passphrase.Enabled = gameActions.On; Redraw(); };
         Hint("In the game: Options > Comms, FOIP, VR & Head Tracking. Turn on Game Telemetry and Game Telemetry Actions, then copy the passphrase here.", 32, 592, 376, 48);
         Caption("Game telemetry passphrase", 424, 552);

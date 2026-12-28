@@ -43,10 +43,12 @@ without the owner's explicit agreement:
   check because they can only reach the game, but they still go through
   `tapButton()`.
 - **Telemetry stays on the PC.** CIG's terms keep game telemetry on the
-  player's device. Don't read the telemetry stream or send anything from it to
-  tablets until CIG has confirmed that a player's own tablet counts. The game's
-  passphrase is a secret: it stays in `config.json` and never goes to tablets,
-  the log or the window's status lines.
+  player's device. The server may read the telemetry stream, but the only thing
+  from it that reaches tablets is one on/off per button group, for lit buttons
+  (the owner's decision, December 2026). Nothing else from it leaves the PC:
+  no frames, numbers, locations, vitals or missions, and nothing to other
+  players. The game's passphrase is a secret: it stays in `config.json` and
+  never goes to tablets, the log or the window's status lines.
 - **Releases always go through.** A key that went down must come up, even
   after focus is lost or a tablet disconnects, so no key stays stuck.
 - **Pairing is required.** The WebSocket and every data route check the

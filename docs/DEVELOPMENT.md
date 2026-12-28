@@ -175,7 +175,9 @@ so check the deck (`?demo`) and the window in the new language.
 `127.0.0.1:2942`, RSI's [Star Citizen SDK](https://github.com/cig-oss/starcitizen-sdk),
 `docs/telemetry-service.md` and `api.proto`) with Node's own `http2` and a few
 lines of Protocol Buffers. Only `ListTriggerableActions` and `TriggerGameAction`
-are used. A tap or timed press goes there when the button's `gameAction` (or
+are used, plus `TelemetryStream` for lit buttons: `gameStates()` turns each
+frame's vehicle state into on/off per button group, and nothing else from the
+stream is kept or sent. A tap or timed press goes there when the button's `gameAction` (or
 `scAction`) is in the game's list; holds, and everything when the service
 doesn't answer, press keys. The game's list changes with patches, so check new
 buttons' names against `ListTriggerableActions` (third-party tools such as
@@ -184,8 +186,7 @@ city028/sc-telemetry publish a captured `actions.json`).
 To try it without the game, run a stand-in gRPC server on another port, set
 `telemetryPort` and `telemetryPassphrase` in `config.json`, and use the dry-run
 server, which logs game actions instead of sending them. The SDK's Developer
-Terms apply (see AGENTS.md): don't read the telemetry stream or pass any of it
-to tablets.
+Terms apply (see AGENTS.md): only on/off per button group may reach tablets.
 
 ## The keybind profile
 

@@ -244,8 +244,8 @@ and so on) get keys from the **Tablet Deck Keyboard** profile. To install it:
 Tablet Deck also reads your own `actionmaps.xml`, and your binds win: rebind an
 action in-game and its button follows.
 
-With [game actions](#game-actions-star-citizen-50) on, most buttons don't need
-keys at all.
+With [Star Citizen 5.0 connected](#star-citizen-50-game-actions-and-lit-buttons),
+most buttons don't need keys at all.
 
 <details>
 <summary>Buttons to double-check</summary>
@@ -261,10 +261,12 @@ on RCtrl+W / RCtrl+S and the modules on LAlt+1-3. If one is missing, rebind it
 there to the same key.
 </details>
 
-### Game actions (Star Citizen 5.0)
+### Star Citizen 5.0: game actions and lit buttons
 
-Star Citizen 5.0 has an official way for tools to ask the game to do something:
-its **Telemetry API**. With **game actions** on, a tap on Landing Gear, Lights,
+Star Citizen 5.0 has an official way for tools to work with the game: its
+**Telemetry API**. Connected to it, Tablet Deck does two things.
+
+**Game actions:** a tap on Landing Gear, Lights,
 Flight Ready, an operator mode, the doors, an emote and so on goes to the game
 as that action instead of a key press. So these buttons:
 
@@ -278,24 +280,31 @@ shields, missiles, held buttons like Engage Quantum, slide to eject) still press
 keys, with the focus check as before. If the game isn't running its service,
 every button simply presses keys.
 
+**Lit buttons from the game:** the gear, VTOL, lights, doors, door locks,
+power, ESP, G-safety and speed limiter buttons light up from what the ship is
+really doing, so they're right after a respawn or when you use your keyboard.
+[Lit buttons](#lit-buttons) has the details.
+
 **To turn it on:**
 
 1. In Star Citizen, open **Options → Comms, FOIP, VR & Head Tracking** and
    scroll to the end. Set **Game Telemetry** and **Game Telemetry Actions** to
    **Yes**, then click **Game Telemetry Passphrase** to copy the passphrase.
-2. In the Tablet Deck window, open **Settings**, tick **Use Star Citizen's game
-   actions** under Game actions, paste the passphrase and **Save**.
+2. In the Tablet Deck window, open **Settings**, tick **Connect to Star
+   Citizen** under Game actions, paste the passphrase and **Save**.
 
 The window's Telemetry panel then says **VIA GAME ACTIONS**, and
 the log says how many of the layout's buttons use them. If the game turns an
 action down (a menu is open, a cutscene, the wrong seat), the tablet says
 "Star Citizen didn't take that right now" and nothing is pressed.
 
-**What it uses and what it doesn't:** Tablet Deck only asks the game which
-actions it takes, and sends the ones you tap. It doesn't read the telemetry
-stream, and nothing goes anywhere but the game on this PC (`127.0.0.1`). The
-passphrase stays in `config.json` on this PC; it's never sent to tablets or
-shown in the log. Leave **Local Services Access** in the game on **Local
+**What it uses and what it doesn't:** on the PC, Tablet Deck asks the game
+which actions it takes, sends the ones you tap, and reads the game's telemetry
+stream (`127.0.0.1`). From that stream, the only thing that leaves the PC is
+one on/off per lit button group, to your paired tablets on your home network.
+Everything else in it (speed, location, health, missions and so on) is dropped
+on the PC and never stored or sent anywhere. The passphrase stays in
+`config.json` on this PC; it's never sent to tablets or shown in the log. Leave **Local Services Access** in the game on **Local
 Only**. Questions or problems: the
 [issue forms](https://github.com/nodieCode/tablet-deck/issues/new/choose); for
 privacy or security, see [SECURITY.md](SECURITY.md).
@@ -357,10 +366,16 @@ DEPLOYED, and the power toggles, lights, VTOL, flight ready, speed limiter, ESP,
 G-safety and door locks light up while they're on. Every tablet shows the same,
 voice commands count too, and a press the focus check skips changes nothing.
 
-Tablet Deck can't see the game, so the lights only follow what Tablet Deck
-pressed. If you use the keyboard, the game changes something by itself, or you
-respawn, they can be wrong: **Reset button lights** under **Display** in Deck
-settings turns them all off. They also start off whenever Tablet Deck starts.
+With [Star Citizen 5.0 connected](#star-citizen-50-game-actions-and-lit-buttons),
+the gear, VTOL, lights, doors and door locks, power, ESP, G-safety and speed
+limiter buttons light up from the game itself, whatever pressed them: your
+keyboard, a HOTAS or the game. Flight Ready still follows taps.
+
+Otherwise Tablet Deck can't see the game, so the lights only follow what Tablet
+Deck pressed. If you use the keyboard, the game changes something by itself, or
+you respawn, they can be wrong: **Reset button lights** under **Display** in
+Deck settings turns them all off. They also start off whenever Tablet Deck
+starts.
 
 ### Open websites on the PC
 
@@ -440,9 +455,10 @@ in **Deck settings**. Each tablet remembers its own. Under **Display**:
 - **Large text** makes labels bigger and bolder, easier to read at a glance.
 - **High contrast** turns any theme black and white with strong colours, plain
   fonts and no glows.
-- **Button lights** can be turned off. The deck can't read the game, so lit
-  buttons only follow your taps; if you also use your keyboard or HOTAS, they can
-  drift out of sync. **Reset button lights** clears them while they're on.
+- **Button lights** can be turned off. With Star Citizen 5.0 connected they
+  follow the game; otherwise they only follow your taps and can drift out of
+  sync if you also use your keyboard or HOTAS. **Reset button lights** clears
+  them while they're on.
 
 <p align="center">
   <img src="docs/themes.jpg" alt="The deck in all 12 manufacturer themes" width="100%">
@@ -490,7 +506,7 @@ Uninstalling keeps them unless you choose to delete them.
 | `autoUpdate` | check GitHub for new versions | `true` |
 | `pttKey`, `pttKeyName`, `pttMode`, `pttSound` | push-to-talk key on the PC (Windows key code, `0` = none), its name, `hold` or `toggle`, and the sound | none, `hold`, `true` |
 | `links` | websites the tablet can open on the PC: `[{ "name": "UEX", "url": "https://..." }]`, https only, up to 12 | UEX, Erkul, SPViewer, SCMDB |
-| `gameActions` | send taps to Star Citizen as [game actions](#game-actions-star-citizen-50) where it takes them | `false` |
+| `gameActions` | [connect to Star Citizen 5.0](#star-citizen-50-game-actions-and-lit-buttons): taps as game actions where it takes them, and lit buttons from the game | `false` |
 | `telemetryPassphrase` | the game's Game Telemetry Passphrase (a secret: keep it in this file) | empty |
 | `telemetryPort` | the port of the game's telemetry service, if you changed it in the game | `2942` |
 | `host` | the address tablets should use (the QR code), when the automatic choice picks a VPN or virtual adapter; empty for automatic | automatic |
@@ -548,9 +564,10 @@ the game's files or memory.
 - No accounts, ads or tracking. The only internet traffic is the update check
   (GitHub; you can turn it off) and the theme fonts the tablet loads from Google
   Fonts. See [CODE_SIGNING.md](CODE_SIGNING.md#privacy).
-- [Game actions](#game-actions-star-citizen-50) talk only to Star Citizen on
-  this PC. Tablet Deck doesn't read game telemetry, and the game's passphrase
-  stays in `config.json`.
+- [Connected to Star Citizen 5.0](#star-citizen-50-game-actions-and-lit-buttons),
+  Tablet Deck talks to the game on this PC only. Of its telemetry, just one
+  on/off per lit button goes to your paired tablets; the rest is dropped. The
+  game's passphrase stays in `config.json`.
 - Ideas, problems or a layout to share? **Feedback & ideas** in the window's
   System panel, at the bottom of Deck settings on the tablet, or the
   [issue forms](https://github.com/nodieCode/tablet-deck/issues/new/choose).

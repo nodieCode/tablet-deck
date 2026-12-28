@@ -419,8 +419,8 @@ function skipped(btn, client) {
 // whichever window is in front. Anything the game doesn't take this way (hold buttons,
 // actions it doesn't list, the service being off) falls back to keys as before.
 // Protocol: RSI's Star Citizen SDK, github.com/cig-oss/starcitizen-sdk (docs/telemetry-
-// service.md and sc/game/telemetry/v1/api.proto), used under its Developer Terms. Only
-// the action calls are used; no telemetry is read, and nothing leaves this PC.
+// service.md and sc/game/telemetry/v1/api.proto), used under its Developer Terms. The
+// telemetry stream is read for lit buttons only (below).
 const GAME_SERVICE = "/sc.game.telemetry.v1.GameTelemetryService/";
 const GAME_PORT = 2942;
 const ACTION_STATUS = ["unspecified", "ok", "unknown action", "not available here", "too soon", "failed", "hold not allowed", "blocked"];
@@ -566,6 +566,103 @@ async function triggerGameAction(btn, action, holdMs) {
   }
 }
 
+// ---------- button lights from the game (Star Citizen's telemetry stream) ----------
+
+// With the same switch on, the PC also reads the game's telemetry stream, so lit buttons
+// show what the ship is really doing (gear down, lights on, doors open), not only what
+// Tablet Deck pressed. Only one on/off per button group ever reaches the tablets; the
+// rest of each frame is dropped here (the owner's decision under CIG's Developer Terms,
+// see AGENTS.md). Field numbers: sc/game/telemetry/v1/types.proto in RSI's SDK.
+const DEPLOYED = (v) => (v === 2 || v === 3 ? true : v === 1 || v === 4 ? false : undefined); // deploying/deployed vs retracting/retracted
+const ACTIVE = (availability) => Boolean(availability && pbFields(availability)[2]?.[0]);
+
+// The groups one frame's vehicle state settles, as { group: on }. Proto3 leaves out
+// false and zero, so a sub-message that is there but lacks a field means off.
+function gameStates(vehicleState) {
+  const v = pbFields(vehicleState), out = {};
+  out.lights = Boolean(v[5]?.[0]);
+  if (v[6]) {
+    const doors = pbFields(v[6][0]);
+    const open = doors[1]?.[0], lock = doors[2]?.[0];
+    if (open === 1 || open === 2) out.doors = open === 1;
+    if (lock === 1 || lock === 2) out["door-lock"] = lock === 2;
+  }
+  if (v[8]) {
+    const flight = pbFields(v[8][0]);
+    if (flight[1]) {
+      const st = pbFields(flight[1][0]);
+      for (const [group, field] of [["gear", 2], ["vtol", 3]]) {
+        const on = st[field] ? DEPLOYED(st[field][0]) : undefined;
+        if (on !== undefined) out[group] = on;
+      }
+    }
+    if (flight[2]) {
+      const set = pbFields(flight[2][0]);
+      out.esp = ACTIVE(set[2]?.[0]);
+      out["g-safety"] = ACTIVE(set[4]?.[0]);
+      out["speed-limiter"] = ACTIVE(set[7]?.[0]);
+    }
+  }
+  if (v[9]) {
+    const power = pbFields(v[9][0]);
+    out.power = Boolean(power[1]?.[0]);
+    out["thruster-power"] = Boolean(power[2]?.[0]);
+    out["weapons-power"] = Boolean(power[3]?.[0]);
+    out["shield-power"] = Boolean(power[8]?.[0]);
+  }
+  return out;
+}
+
+// group -> time the game last reported it. While a group is fresh, the game decides its
+// light and a tap doesn't flip it ahead of the game.
+const gameDriven = new Map();
+const drivenByGame = (group) => Date.now() - (gameDriven.get(group) || 0) < 3000;
+function setGameLight(group, on) {
+  gameDriven.set(group, Date.now());
+  if (Boolean(buttonStates.get(group)) === on) return;
+  if (on) buttonStates.set(group, true); else buttonStates.delete(group);
+  for (const c of tablets) c.send({ t: "state", group, on });
+}
+
+// The stream itself: one gRPC call that stays open, about 20 frames a second. It starts
+// with the switch and passphrase, and tries again every 5 s while the game isn't there.
+let gameStream = null, gameStreamRetry = null;
+function startGameStream() {
+  clearTimeout(gameStreamRetry);
+  if (gameStream) { gameStream.close(http2.constants.NGHTTP2_CANCEL); gameStream = null; }
+  if (DRY_RUN || !config.gameActions || !config.telemetryPassphrase) return;
+  if (!gameSession || gameSession.closed || gameSession.destroyed) {
+    gameSession = http2.connect(`http://127.0.0.1:${config.telemetryPort || GAME_PORT}`);
+    gameSession.on("error", () => {});
+    gameSession.unref();
+  }
+  const req = gameSession.request({
+    ":method": "POST", ":path": GAME_SERVICE + "TelemetryStream", "content-type": "application/grpc", te: "trailers",
+    authorization: `Bearer ${config.telemetryPassphrase}`,
+  });
+  gameStream = req;
+  let pending = Buffer.alloc(0), streaming = false;
+  req.on("data", (chunk) => {
+    pending = Buffer.concat([pending, chunk]);
+    while (pending.length >= 5 && pending.length >= 5 + pending.readUInt32BE(1)) {
+      const frame = pbFields(pending.subarray(5, 5 + pending.readUInt32BE(1)));
+      pending = pending.subarray(5 + pending.readUInt32BE(1));
+      if (!streaming) { streaming = true; console.log("Button lights: following the game."); }
+      const vehicle = frame[3] && pbFields(frame[3][0]);
+      if (vehicle && vehicle[2]) for (const [group, on] of Object.entries(gameStates(vehicle[2][0]))) setGameLight(group, on);
+    }
+  });
+  req.on("error", () => {});
+  req.on("close", () => {
+    if (gameStream !== req) return; // replaced or stopped on purpose
+    gameStream = null;
+    if (streaming) console.log("Button lights: the game's telemetry stream stopped; lights follow taps again.");
+    gameStreamRetry = setTimeout(startGameStream, 5000);
+    gameStreamRetry.unref();
+  });
+  req.end(Buffer.alloc(5)); // an empty TelemetryStreamRequest
+}
+
 // ---------- sandbox event stream (dry run only) ----------
 
 // The showcase page (public/showcase.html) reads these as its live "keys sent" log.
@@ -597,7 +694,7 @@ function report(btn, kind, extra = {}) {
 const buttonStates = new Map(); // group -> true while on
 function applyState(btn) {
   const s = btn.state;
-  if (!s || typeof s.group !== "string") return;
+  if (!s || typeof s.group !== "string" || drivenByGame(s.group)) return;
   const on = typeof s.set === "boolean" ? s.set : !buttonStates.get(s.group);
   if (on) buttonStates.set(s.group, true); else buttonStates.delete(s.group);
   for (const c of tablets) c.send({ t: "state", group: s.group, on });
@@ -1135,6 +1232,7 @@ try { loadLayout(); loadLayout("phone"); } catch (err) { fatal(`Layout error: ${
 startSender();
 startVoice();
 startGameActions();
+startGameStream();
 server.on("error", (err) => {
   if (err.code !== "EADDRINUSE") throw err;
   fatal(`Port ${config.port} is already in use. Is Tablet Deck already running? Otherwise change "port" in ${CONFIG_PATH}.`);
@@ -1273,7 +1371,7 @@ function applySetting(name, text) {
   }
   // The listener restarts with the new phrases.
   if (name === "shortEmotes" && voice) voice.kill();
-  if (name === "gameActions" || name === "telemetryPassphrase") void refreshGameActions(true);
+  if (name === "gameActions" || name === "telemetryPassphrase") { void refreshGameActions(true); startGameStream(); }
   sendReady();
 }
 

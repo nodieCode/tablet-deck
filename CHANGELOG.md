@@ -14,8 +14,12 @@ before tagging a release.
   when another window, or a touch monitor on the same PC, is in front. Other
   buttons still press keys, and everything falls back to keys when the game's
   service isn't running. Turn it on under **Game actions** in the window's
-  Settings with the passphrase from the game's options. Tablet Deck doesn't
-  read game telemetry, and nothing leaves the PC.
+  Settings with the passphrase from the game's options.
+- **Lit buttons follow the game (Star Citizen 5.0):** connected the same way,
+  the gear, VTOL, lights, doors, door locks, power, ESP, G-safety and speed
+  limiter buttons light up from what the ship is really doing, after a respawn
+  or when you use your keyboard too. Only those on/off states go to the
+  tablets; the rest of the game's telemetry stays on the PC.
 
 ## 1.7.0 (2026-10-26)
 

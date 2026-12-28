@@ -47,9 +47,10 @@ ads or tracking. Its network use is:
   updates automatically** to turn this off. Updates download only when you
   click **Update now**.
 - **Fonts:** the tablet's browser loads the theme fonts from Google Fonts.
-- **Star Citizen on this PC:** with game actions turned on, the server talks to
-  the game's own Telemetry API on `127.0.0.1` to send the actions you tap. It
-  doesn't read game telemetry, and the game's passphrase stays in
-  `config.json`.
+- **Star Citizen on this PC:** connected to Star Citizen 5.0, the server talks
+  to the game's own Telemetry API on `127.0.0.1`: it sends the actions you tap
+  and reads the game's telemetry. Only one on/off per lit button goes from it
+  to your paired tablets; the rest is dropped on the PC. The game's passphrase
+  stays in `config.json`.
 
 Fan project. Not affiliated with, endorsed or supported by Roberts Space Industries or Cloud Imperium Games.
