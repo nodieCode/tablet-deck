@@ -5,7 +5,7 @@ section becomes the notes of its
 [GitHub release](https://github.com/nodieCode/tablet-deck/releases), so add one
 before tagging a release.
 
-## Unreleased
+## 1.8.1 (2026-12-28)
 
 - **Fracture Beam and Disintegrate Beam** buttons on the Salvage panel, the
   Vulture panel and the tabbed grid, for structural salvage. With Star Citizen
