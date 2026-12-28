@@ -5,7 +5,7 @@ section becomes the notes of its
 [GitHub release](https://github.com/nodieCode/tablet-deck/releases), so add one
 before tagging a release.
 
-## Unreleased
+## 1.9.1 (2026-12-28)
 
 - **Quantum arrival alert:** with Star Citizen 5.0 connected, the tablet shows
   "Arriving at … in 10 s" with a beep (and a buzz on Android) before a quantum
