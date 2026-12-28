@@ -59,6 +59,7 @@
     "Not paired": ["Sin emparejar", "Non appairé", "Nicht gekoppelt"],
     "Demo": ["Demo", "Démo", "Demo"],
     "Error": ["Error", "Erreur", "Fehler"],
+    "Star Citizen didn't take that right now": ["Star Citizen no lo aceptó ahora mismo", "Star Citizen ne l'a pas accepté pour l'instant", "Star Citizen hat das gerade nicht angenommen"],
     "Star Citizen not focused": ["Star Citizen no está en primer plano", "Star Citizen n'est pas au premier plan", "Star Citizen ist nicht im Vordergrund"],
     "Heard: {0}": ["Oído: {0}", "Entendu : {0}", "Gehört: {0}"],
     "Didn't catch that": ["No te he entendido", "Je n'ai pas compris", "Nicht verstanden"],

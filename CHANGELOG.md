@@ -5,6 +5,18 @@ section becomes the notes of its
 [GitHub release](https://github.com/nodieCode/tablet-deck/releases), so add one
 before tagging a release.
 
+## Unreleased
+
+- **Game actions (Star Citizen 5.0):** with Star Citizen's new official
+  Telemetry API turned on, taps on Landing Gear, Lights, Flight Ready, operator
+  modes, doors, emotes and other buttons the game knows go to the game as game
+  actions instead of key presses. They need no keybinds and reach the game even
+  when another window, or a touch monitor on the same PC, is in front. Other
+  buttons still press keys, and everything falls back to keys when the game's
+  service isn't running. Turn it on under **Game actions** in the window's
+  Settings with the passphrase from the game's options. Tablet Deck doesn't
+  read game telemetry, and nothing leaves the PC.
+
 ## 1.7.0 (2026-10-26)
 
 - **Cargo notes:** the Hauling & Exploration layout has a notepad panel next

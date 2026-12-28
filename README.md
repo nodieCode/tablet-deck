@@ -31,9 +31,10 @@
 </p>
 
 > [!NOTE]
-> Fan project. Not affiliated with or endorsed by Cloud Imperium Games. Star
-> Citizen and the manufacturer names belong to their owners; the emblems here
-> are original designs, not the companies' logos.
+> Fan project. Independent: not affiliated with, endorsed or supported by
+> Roberts Space Industries or Cloud Imperium Games. Star Citizen and the
+> manufacturer names belong to their owners; the emblems here are original
+> designs, not the companies' logos.
 
 **Contents:** [Features](#features) · [Get started](#get-started) ·
 [Troubleshooting](#troubleshooting) · [Using Tablet Deck](#using-tablet-deck) ·
@@ -243,6 +244,9 @@ and so on) get keys from the **Tablet Deck Keyboard** profile. To install it:
 Tablet Deck also reads your own `actionmaps.xml`, and your binds win: rebind an
 action in-game and its button follows.
 
+With [game actions](#game-actions-star-citizen-50) on, most buttons don't need
+keys at all.
+
 <details>
 <summary>Buttons to double-check</summary>
 
@@ -256,6 +260,50 @@ files. After loading the profile, check that **Options → Keybindings → Vehic
 on RCtrl+W / RCtrl+S and the modules on LAlt+1-3. If one is missing, rebind it
 there to the same key.
 </details>
+
+### Game actions (Star Citizen 5.0)
+
+Star Citizen 5.0 has an official way for tools to ask the game to do something:
+its **Telemetry API**. With **game actions** on, a tap on Landing Gear, Lights,
+Flight Ready, an operator mode, the doors, an emote and so on goes to the game
+as that action instead of a key press. So these buttons:
+
+- work **without keybinds** or the keybind profile,
+- reach **only Star Citizen**, even when another window (or a touch monitor on
+  the same PC) is in front, and
+- can't leave a key stuck.
+
+Buttons the game doesn't take this way (the power triangle, targeting,
+shields, missiles, held buttons like Engage Quantum, slide to eject) still press
+keys, with the focus check as before. If the game isn't running its service,
+every button simply presses keys.
+
+**To turn it on:**
+
+1. In Star Citizen, open **Options → Comms, FOIP, VR & Head Tracking** and
+   scroll to the end. Set **Game Telemetry** and **Game Telemetry Actions** to
+   **Yes**, then click **Game Telemetry Passphrase** to copy the passphrase.
+2. In the Tablet Deck window, open **Settings**, tick **Use Star Citizen's game
+   actions** under Game actions, paste the passphrase and **Save**.
+
+The window's Telemetry panel then says **VIA GAME ACTIONS**, and
+the log says how many of the layout's buttons use them. If the game turns an
+action down (a menu is open, a cutscene, the wrong seat), the tablet says
+"Star Citizen didn't take that right now" and nothing is pressed.
+
+**What it uses and what it doesn't:** Tablet Deck only asks the game which
+actions it takes, and sends the ones you tap. It doesn't read the telemetry
+stream, and nothing goes anywhere but the game on this PC (`127.0.0.1`). The
+passphrase stays in `config.json` on this PC; it's never sent to tablets or
+shown in the log. Leave **Local Services Access** in the game on **Local
+Only**. Questions or problems: the
+[issue forms](https://github.com/nodieCode/tablet-deck/issues/new/choose); for
+privacy or security, see [SECURITY.md](SECURITY.md).
+
+This uses CIG's [Star Citizen SDK](https://github.com/cig-oss/starcitizen-sdk)
+interface under its Developer Terms. Tablet Deck is independent and not
+endorsed or supported by RSI or Cloud Imperium Games, and the interface can
+change with any patch.
 
 ### Layouts
 
@@ -442,6 +490,9 @@ Uninstalling keeps them unless you choose to delete them.
 | `autoUpdate` | check GitHub for new versions | `true` |
 | `pttKey`, `pttKeyName`, `pttMode`, `pttSound` | push-to-talk key on the PC (Windows key code, `0` = none), its name, `hold` or `toggle`, and the sound | none, `hold`, `true` |
 | `links` | websites the tablet can open on the PC: `[{ "name": "UEX", "url": "https://..." }]`, https only, up to 12 | UEX, Erkul, SPViewer, SCMDB |
+| `gameActions` | send taps to Star Citizen as [game actions](#game-actions-star-citizen-50) where it takes them | `false` |
+| `telemetryPassphrase` | the game's Game Telemetry Passphrase (a secret: keep it in this file) | empty |
+| `telemetryPort` | the port of the game's telemetry service, if you changed it in the game | `2942` |
 | `host` | the address tablets should use (the QR code), when the automatic choice picks a VPN or virtual adapter; empty for automatic | automatic |
 
 File paths can be absolute, or relative: `layouts/my.json` is looked up in the
@@ -497,6 +548,9 @@ the game's files or memory.
 - No accounts, ads or tracking. The only internet traffic is the update check
   (GitHub; you can turn it off) and the theme fonts the tablet loads from Google
   Fonts. See [CODE_SIGNING.md](CODE_SIGNING.md#privacy).
+- [Game actions](#game-actions-star-citizen-50) talk only to Star Citizen on
+  this PC. Tablet Deck doesn't read game telemetry, and the game's passphrase
+  stays in `config.json`.
 - Ideas, problems or a layout to share? **Feedback & ideas** in the window's
   System panel, at the bottom of Deck settings on the tablet, or the
   [issue forms](https://github.com/nodieCode/tablet-deck/issues/new/choose).
@@ -517,4 +571,4 @@ layout ideas are welcome; please
 [open an issue](https://github.com/nodieCode/tablet-deck/issues/new/choose) first
 for bigger changes.
 
-<p align="center"><sub>Fan project. Not affiliated with or endorsed by Cloud Imperium Games.</sub></p>
+<p align="center"><sub>Fan project. Not affiliated with, endorsed or supported by Roberts Space Industries or Cloud Imperium Games.</sub></p>

@@ -8,6 +8,7 @@
 // The installer ships this as TabletDeck.exe, a Node single executable (scripts/build.js).
 "use strict";
 const http = require("http");
+const http2 = require("http2");
 const fs = require("fs");
 const path = require("path");
 const os = require("os");
@@ -103,6 +104,10 @@ function loadConfig() {
   if (config.voice === undefined) { config.voice = true; changed = true; }
   if (!config.voiceLanguage) { config.voiceLanguage = "en-US"; changed = true; }
   if (!config.voiceConfidence) { config.voiceConfidence = 0.6; changed = true; }
+  // Star Citizen's game actions (its official Telemetry API): off until the player turns
+  // them on and pastes the game's passphrase. See "game actions" below.
+  if (config.gameActions === undefined) { config.gameActions = false; changed = true; }
+  if (config.telemetryPassphrase === undefined) { config.telemetryPassphrase = ""; changed = true; }
   // The installed app window checks GitHub for new versions unless this is false.
   if (INSTALLED && config.autoUpdate === undefined) { config.autoUpdate = true; changed = true; }
   // Websites a tablet may open on this PC ("Open on PC" in its sliders sheet).
@@ -145,6 +150,9 @@ const SETTINGS = {
   pttKeyName: (v) => (/^[\w +-]{1,30}$/.test(v) ? v : undefined),
   pttMode: (v) => (v === "hold" || v === "toggle" ? v : undefined),
   pttSound: onOff,
+  gameActions: onOff,
+  // The game's "Game Telemetry Passphrase": printable ASCII, no space at either end.
+  telemetryPassphrase: (v) => (/^([!-~]([ -~]{0,126}[!-~])?)?$/.test(v) ? v : undefined),
   // The address tablets should use (the QR code), when the automatic choice is wrong;
   // empty for automatic.
   host: (v) => (v === "" || /^(\d{1,3}\.){3}\d{1,3}$/.test(v) || /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*$/i.test(v) ? v : undefined),
@@ -167,7 +175,7 @@ if (setArg > -1) {
   for (const pair of process.argv.slice(setArg + 1)) {
     const [name, ...rest] = pair.split("=");
     const value = SETTINGS[name] ? SETTINGS[name](rest.join("=")) : undefined;
-    if (value === undefined) { console.error(`"${pair}" isn't a valid setting.`); ok = false; continue; }
+    if (value === undefined) { console.error(`${name === "telemetryPassphrase" ? name : `"${pair}"`} isn't a valid setting.`); ok = false; continue; }
     saveSetting(name, value);
   }
   process.exit(ok ? 0 : 1);
@@ -402,6 +410,162 @@ function skipped(btn, client) {
   client?.send({ t: "blocked", id: btn.id });
 }
 
+// ---------- game actions (Star Citizen's Telemetry API) ----------
+
+// Star Citizen 5.0 can run a local service (gRPC over plain HTTP/2 on 127.0.0.1:2942)
+// that, among other things, performs a game action by name when the player asks for it:
+// the same actions buttons name in "scAction". With "gameActions" on, a tap goes there
+// instead of becoming key presses, so it needs no keybinds and reaches only the game,
+// whichever window is in front. Anything the game doesn't take this way (hold buttons,
+// actions it doesn't list, the service being off) falls back to keys as before.
+// Protocol: RSI's Star Citizen SDK, github.com/cig-oss/starcitizen-sdk (docs/telemetry-
+// service.md and sc/game/telemetry/v1/api.proto), used under its Developer Terms. Only
+// the action calls are used; no telemetry is read, and nothing leaves this PC.
+const GAME_SERVICE = "/sc.game.telemetry.v1.GameTelemetryService/";
+const GAME_PORT = 2942;
+const ACTION_STATUS = ["unspecified", "ok", "unknown action", "not available here", "too soon", "failed", "hold not allowed", "blocked"];
+
+// Just enough Protocol Buffers for these messages: strings, uints and bools.
+function pbVarint(n) {
+  const out = [];
+  do { let b = n & 0x7f; n = Math.floor(n / 128); if (n) b |= 0x80; out.push(b); } while (n);
+  return Buffer.from(out);
+}
+function pbString(field, text) {
+  const bytes = Buffer.from(text, "utf8");
+  return Buffer.concat([pbVarint((field << 3) | 2), pbVarint(bytes.length), bytes]);
+}
+// Fields by number: varints as numbers, length-delimited ones as Buffers. Unknown wire
+// types end the parse, which only loses fields this code doesn't use.
+function pbFields(buf) {
+  const fields = {};
+  let i = 0;
+  const varint = () => { let n = 0, mul = 1, b; do { b = buf[i++]; n += (b & 0x7f) * mul; mul *= 128; } while (b & 0x80 && i < buf.length); return n; };
+  while (i < buf.length) {
+    const key = varint(), field = Math.floor(key / 8), wire = key & 7;
+    let value;
+    if (wire === 0) value = varint();
+    else if (wire === 2) { const len = varint(); value = buf.subarray(i, i + len); i += len; }
+    else break;
+    (fields[field] = fields[field] || []).push(value);
+  }
+  return fields;
+}
+
+// One unary gRPC call; resolves the response message, rejects with { code, message } (a
+// gRPC status, or "unreachable" when the game isn't listening).
+let gameSession = null;
+function gameCall(method, body) {
+  return new Promise((resolve, reject) => {
+    if (!gameSession || gameSession.closed || gameSession.destroyed) {
+      gameSession = http2.connect(`http://127.0.0.1:${config.telemetryPort || GAME_PORT}`);
+      gameSession.on("error", () => {});
+      gameSession.unref();
+    }
+    const req = gameSession.request({
+      ":method": "POST", ":path": GAME_SERVICE + method, "content-type": "application/grpc", te: "trailers",
+      authorization: `Bearer ${config.telemetryPassphrase}`,
+    });
+    const chunks = [];
+    let status = null, message = "";
+    const take = (headers) => {
+      if (headers["grpc-status"] !== undefined) { status = Number(headers["grpc-status"]); message = decodeURIComponent(headers["grpc-message"] || ""); }
+    };
+    req.setTimeout(2000, () => req.close(http2.constants.NGHTTP2_CANCEL));
+    req.on("response", take);
+    req.on("trailers", take);
+    req.on("data", (c) => chunks.push(c));
+    req.on("error", () => reject({ code: "unreachable" }));
+    req.on("close", () => {
+      if (status === null) { reject({ code: "unreachable" }); return; }
+      if (status !== 0) { reject({ code: status, message }); return; }
+      const data = Buffer.concat(chunks); // one length-prefixed message
+      resolve(data.length >= 5 ? data.subarray(5, 5 + data.readUInt32BE(1)) : Buffer.alloc(0));
+    });
+    const frame = Buffer.alloc(5);
+    frame.writeUInt32BE(body.length, 1);
+    req.end(Buffer.concat([frame, body]));
+  });
+}
+
+// What the window and the log say about the game's service: off, no passphrase, waiting
+// (the game isn't running it), denied (wrong passphrase), or ready with its action list.
+const gameActions = { state: "off", names: new Map(), timer: null }; // names: action -> holdable
+function setGameState(state, text, announce = false) {
+  if (gameActions.state !== state || announce) {
+    gameActions.state = state;
+    if (text) console.log(text);
+  }
+  ui({ t: "game", state, actions: gameActions.names.size });
+}
+// Asks the game which actions it will take; again every 30 s, since that depends on the
+// game running, its settings and the build.
+// `announce` logs the outcome even when it hasn't changed, after a settings change.
+async function refreshGameActions(announce = false) {
+  if (!config.gameActions) { gameActions.names.clear(); setGameState("off", announce ? "Game actions: off; buttons press keys." : "", announce); return; }
+  if (!config.telemetryPassphrase) { gameActions.names.clear(); setGameState("nopass", "Game actions: paste Star Citizen's telemetry passphrase in Settings.", announce); return; }
+  try {
+    const list = pbFields(await gameCall("ListTriggerableActions", Buffer.alloc(0)));
+    gameActions.names.clear();
+    for (const a of list[1] || []) {
+      const f = pbFields(a);
+      if (f[1]) gameActions.names.set(f[1][0].toString("utf8"), Boolean(f[3] && f[3][0]));
+    }
+    const used = [...loadLayout().buttons.values()].filter((b) => gameActions.names.has(b.gameAction || b.scAction)).length;
+    setGameState("ready", `Game actions: Star Citizen takes ${gameActions.names.size} actions; ${used} of the layout's buttons use them.`, announce);
+  } catch (err) {
+    gameActions.names.clear();
+    if (err.code === 16) setGameState("denied", "Game actions: Star Citizen didn't accept the passphrase. Copy it again from the game's options.", announce);
+    else setGameState("waiting", "Game actions: waiting for Star Citizen's telemetry service (start the game and turn on Game Telemetry).", announce);
+  }
+}
+function startGameActions() {
+  clearInterval(gameActions.timer);
+  gameActions.timer = setInterval(refreshGameActions, 30000);
+  gameActions.timer.unref();
+  void refreshGameActions();
+}
+
+// The action a press can go to, or null for keys: the button's "gameAction" (for buttons
+// on the game's default keys, or where the game names the action differently) or else its
+// scAction, when the game lists it. Timed and hold buttons only when the game lets the
+// action be held, since the game would otherwise just tap it.
+const heldMode = (btn) => btn.mode === "timed" || btn.mode === "hold";
+function gameActionFor(btn) {
+  const name = btn.gameAction || btn.scAction;
+  if (gameActions.state !== "ready" || !name || !gameActions.names.has(name)) return null;
+  if (heldMode(btn) && !gameActions.names.get(name)) return null;
+  return name;
+}
+
+// Triggers it; resolves "done", "refused" (the game said no, e.g. a menu is open: keys
+// wouldn't help) or "keys" (the service didn't answer, so press the keys instead).
+async function triggerGameAction(btn, action, holdMs) {
+  if (DRY_RUN) { console.log(`  game action ${action}${holdMs ? ` (hold ${holdMs} ms)` : ""}`); return "done"; }
+  let body = pbString(1, action);
+  if (holdMs) body = Buffer.concat([body, pbVarint(2 << 3), pbVarint(Math.min(10000, Math.round(holdMs)))]);
+  try {
+    const res = pbFields(await gameCall("TriggerGameAction", body));
+    const status = res[1] ? res[1][0] : 0;
+    if (status === 1) return "done";
+    if (status === 4) return "refused"; // a repeat within 200 ms: one press per tap anyway
+    if (status === 3 || status === 7) {
+      const why = status === 3 ? "can't do that here (e.g. not in that seat)" : "blocked it (a menu, a cutscene or the seat)";
+      console.log(`${btn.label}: Star Citizen ${why}${res[2] && res[2][0].length ? `: ${res[2][0].toString("utf8")}` : ""}.`);
+      return "refused";
+    }
+    console.log(`${btn.label}: game action ${action}: ${ACTION_STATUS[status] || status}; using keys.`);
+    return "keys";
+  } catch (err) {
+    if (err.code === 16) void refreshGameActions(); // passphrase changed in the game
+    else if (err.code === "unreachable") {
+      gameActions.names.clear();
+      setGameState("waiting", "Game actions: Star Citizen's telemetry service stopped answering; using keys.");
+    }
+    return "keys";
+  }
+}
+
 // ---------- sandbox event stream (dry run only) ----------
 
 // The showcase page (public/showcase.html) reads these as its live "keys sent" log.
@@ -442,6 +606,19 @@ function applyState(btn) {
 // Presses a button's keys for `ms`, then releases them, unless the game isn't in front.
 // `kind` (tap, timed, voice) only labels the press in the sandbox log.
 async function tapButton(btn, client, ms = btn.ms || config.tapMs, kind = btn.mode === "timed" ? "timed" : "tap") {
+  // A game action needs no focus check: it can only reach Star Citizen.
+  const action = gameActionFor(btn);
+  if (action) {
+    const result = await triggerGameAction(btn, action, heldMode(btn) ? ms : 0);
+    if (result === "done") {
+      console.log(`${btn.label} -> game action ${action}`);
+      ui({ t: "press", label: btn.label });
+      report(btn, kind, { ms, via: "game" });
+      applyState(btn);
+      return;
+    }
+    if (result === "refused") { client?.send({ t: "refused", id: btn.id }); return; }
+  }
   if (!(await gameFocused())) { skipped(btn, client); return; }
   console.log(`${btn.label} (${btn.keys}) tap`);
   ui({ t: "press", label: btn.label });
@@ -957,6 +1134,7 @@ server.on("upgrade", (req, socket) => {
 try { loadLayout(); loadLayout("phone"); } catch (err) { fatal(`Layout error: ${err.message}`); }
 startSender();
 startVoice();
+startGameActions();
 server.on("error", (err) => {
   if (err.code !== "EADDRINUSE") throw err;
   fatal(`Port ${config.port} is already in use. Is Tablet Deck already running? Otherwise change "port" in ${CONFIG_PATH}.`);
@@ -1004,6 +1182,7 @@ function sendReady() {
     voiceLanguage: config.voiceLanguage, portFromCommandLine: Boolean(PORT_OVERRIDE),
   });
   checkNetwork();
+  setGameState(gameActions.state);
 }
 
 // Windows only lets tablets in on networks it treats as Private (the firewall rule covers
@@ -1075,7 +1254,7 @@ process.on("SIGBREAK", shutdown);
 // config.json and applied at once; the window restarts the server after port or voice ones.
 function applySetting(name, text) {
   const value = SETTINGS[name] ? SETTINGS[name](text) : undefined;
-  if (value === undefined) { console.error(`Setting not changed: "${text}" isn't a valid ${name}.`); return; }
+  if (value === undefined) { console.error(`Setting not changed: ${name === "telemetryPassphrase" ? "that" : `"${text}"`} isn't a valid ${name}.`); return; }
   saveSetting(name, value);
   // The port only changes when the server restarts, as the window does next.
   if (name !== "port") config[name] = value;
@@ -1084,13 +1263,17 @@ function applySetting(name, text) {
     ui({ t: "voiceConfidence", value });
     return;
   }
-  console.log(`Saved ${name}: ${value === true ? "on" : value === false ? "off" : Array.isArray(value) ? value.map((l) => l.name).join(", ") || "none" : value}.`);
+  // The passphrase is a secret: say that it changed, never what it is.
+  const shown = name === "telemetryPassphrase" ? (value ? "(set)" : "(none)")
+    : value === true ? "on" : value === false ? "off" : Array.isArray(value) ? value.map((l) => l.name).join(", ") || "none" : value;
+  console.log(`Saved ${name}: ${shown}.`);
   if (name.startsWith("ptt")) {
     sendPushToTalk();
     if (voiceStatus) ui({ ...voiceStatus, ptt: config.pttKey ? config.pttKeyName || "on" : "" });
   }
   // The listener restarts with the new phrases.
   if (name === "shortEmotes" && voice) voice.kill();
+  if (name === "gameActions" || name === "telemetryPassphrase") void refreshGameActions(true);
   sendReady();
 }
 
@@ -1102,8 +1285,9 @@ if (UI) {
     pendingInput = lines.pop();
     for (const line of lines.map((l) => l.trim())) {
       if (line === "quit") { shutdown(); return; }
-      const set = /^set (\w+) (.+)$/.exec(line);
-      if (set) applySetting(set[1], set[2].trim());
+      // An empty value is allowed: it clears the passphrase or the host.
+      const set = /^set (\w+)(?: (.*))?$/.exec(line);
+      if (set) applySetting(set[1], (set[2] || "").trim());
     }
   });
   process.stdin.on("end", shutdown);

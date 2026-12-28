@@ -342,6 +342,14 @@ static class Lang
         { "One per line: Name | https://address. The tablet only sees the names, so it can't open anything else.", new[] { "Una por línea: Nombre | https://dirección. La tablet solo ve los nombres, así que no puede abrir nada más.", "Un par ligne : Nom | https://adresse. La tablette ne voit que les noms, elle ne peut donc rien ouvrir d'autre.", "Eine pro Zeile: Name | https://adresse. Das Tablet sieht nur die Namen und kann daher nichts anderes öffnen." } },
         { "Install keybind profile...", new[] { "Instalar perfil de teclas...", "Installer le profil de touches...", "Tastenprofil installieren..." } },
         { "Language", new[] { "Idioma", "Langue", "Sprache" } },
+        { "GAME ACTIONS", new[] { "ACCIONES DEL JUEGO", "ACTIONS DU JEU", "SPIELAKTIONEN" } },
+        { "Use Star Citizen's game actions (5.0 and later)", new[] { "Usar las acciones de Star Citizen (5.0 o posterior)", "Actions de Star Citizen (5.0 et plus)", "Spielaktionen von Star Citizen (ab 5.0)" } },
+        { "Buttons the game knows go to it as game actions; the rest still press keys.", new[] { "Los botones que el juego conoce van como acciones del juego; el resto sigue pulsando teclas.", "Les boutons que le jeu connaît passent par ses actions ; les autres appuient toujours sur des touches.", "Tasten, die das Spiel kennt, gehen als Spielaktionen hin; der Rest drückt weiter Tasten." } },
+        { "In the game: Options > Comms, FOIP, VR & Head Tracking. Turn on Game Telemetry and Game Telemetry Actions, then copy the passphrase here.", new[] { "En el juego: Opciones > Comms, FOIP, VR & Head Tracking. Activa Game Telemetry y Game Telemetry Actions y copia aquí la contraseña.", "Dans le jeu : Options > Comms, FOIP, VR & Head Tracking. Activez Game Telemetry et Game Telemetry Actions, puis copiez la phrase secrète ici.", "Im Spiel: Optionen > Comms, FOIP, VR & Head Tracking. Game Telemetry und Game Telemetry Actions einschalten, dann die Passphrase hier einfügen." } },
+        { "Game telemetry passphrase", new[] { "Contraseña de telemetría", "Phrase secrète de télémétrie", "Telemetrie-Passphrase" } },
+        { "Stays on this PC, in config.json.", new[] { "Se queda en este PC, en config.json.", "Reste sur ce PC, dans config.json.", "Bleibt auf diesem PC, in config.json." } },
+        { "The passphrase should be the one the game shows: up to 128 letters, numbers and symbols.", new[] { "La contraseña debe ser la que muestra el juego: hasta 128 letras, números y símbolos.", "La phrase secrète doit être celle du jeu : jusqu'à 128 lettres, chiffres et symboles.", "Die Passphrase sollte die aus dem Spiel sein: bis zu 128 Buchstaben, Ziffern und Zeichen." } },
+        { "VIA GAME ACTIONS", new[] { "CON ACCIONES DEL JUEGO", "PAR ACTIONS DU JEU", "ÜBER SPIELAKTIONEN" } },
         { "Automatic", new[] { "Automático", "Automatique", "Automatisch" } },
         { "Save", new[] { "Guardar", "Enregistrer", "Speichern" } },
         { "Cancel", new[] { "Cancelar", "Annuler", "Abbrechen" } },
@@ -1273,6 +1281,8 @@ class DeckWindow : Form
     readonly HudView.Item networkLink;
     // The adapter Windows treats as a Public network (tablets can't connect), or "".
     string publicNetwork = "";
+    // Star Citizen's game actions (its Telemetry API): "off", "nopass", "waiting", "denied" or "ready".
+    string gameState = "off";
     bool publicNetworkNoticed;
     const string FeedbackPage = "https://github.com/nodieCode/tablet-deck/issues/new/choose";
     readonly HudView.Item bannerWhatsNew, bannerUpdate, bannerLater;
@@ -1595,7 +1605,8 @@ class DeckWindow : Form
 
         Tile(g, tablets, "TABLETS", tabletCount.ToString(), Hud.Ink, "CONNECTED");
         string target = !serverReady ? "-" : dryRun ? "LOG ONLY" : focusCheck ? "STAR CITIZEN" : "ANY WINDOW";
-        string why = !serverReady ? "" : dryRun ? "TEST MODE: NO KEYS SENT" : focusCheck ? "ONLY WHILE IT'S IN FRONT" : "FOCUS CHECK IS OFF";
+        string why = !serverReady ? "" : dryRun ? "TEST MODE: NO KEYS SENT" : gameState == "ready" ? "VIA GAME ACTIONS"
+            : focusCheck ? "ONLY WHILE IT'S IN FRONT" : "FOCUS CHECK IS OFF";
         Tile(g, keys, "KEYS GO TO", target, !serverReady ? Hud.Dim : dryRun || !focusCheck ? Hud.Warn : Hud.Ink, why);
 
         Tile(g, presses, "PRESSES", pressCount.ToString(), Hud.Ink, lastPress != "" ? Lang.F("LAST: {0}", lastPress.ToUpperInvariant()) : "NONE YET");
@@ -1891,6 +1902,9 @@ class DeckWindow : Form
                     voiceText = () => Lang.F("Unavailable: {0}", why);
                     voiceColor = Hud.Warn;
                 }
+                break;
+            case "game":
+                gameState = Str(ev, "state");
                 break;
             case "network":
                 publicNetwork = Str(ev, "category") == "Public" ? Str(ev, "adapter") : "";
@@ -2670,6 +2684,8 @@ class SettingsWindow : HudDialog
     readonly ComboBox pttMode = new ComboBox();
     readonly TextBox links = new TextBox();
     readonly ComboBox windowLanguage = new ComboBox();
+    readonly HudView.Item gameActions;
+    readonly TextBox passphrase = new TextBox();
     public bool LanguageChanged; // saved already; the window shows it once Settings closes
 
     // config.json's links as editable lines.
@@ -2762,7 +2778,7 @@ class SettingsWindow : HudDialog
     // Two columns of panels: pairing, keys and voice on the left, push-to-talk and links on
     // the right, and the buttons along the bottom.
     public SettingsWindow(Dictionary<string, object> current, bool portFromCommandLine, Icon icon, string keybindProfile)
-        : base("Tablet Deck settings", icon, 800, 584)
+        : base("Tablet Deck settings", icon, 800, 700)
     {
         this.current = current;
         FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -2843,13 +2859,28 @@ class SettingsWindow : HudDialog
         links.Text = LinksText();
         Hint("One per line: Name | https://address. The tablet only sees the names, so it can't open anything else.", 424, 468, 344, 48);
 
-        Button("Install keybind profile...", 16, 540, 250, delegate
+        // Star Citizen 5.0's own way in (its Telemetry API): taps become game actions, so they
+        // need no keybinds and reach the game whichever window is in front.
+        Panel("GAME ACTIONS", 16, 536, 768, 108);
+        gameActions = Switch("Use Star Citizen's game actions (5.0 and later)", GetBool("gameActions", false), 32, 566, 376);
+        gameActions.Tip = "Buttons the game knows go to it as game actions; the rest still press keys.";
+        gameActions.Click = delegate { passphrase.Enabled = gameActions.On; Redraw(); };
+        Hint("In the game: Options > Comms, FOIP, VR & Head Tracking. Turn on Game Telemetry and Game Telemetry Actions, then copy the passphrase here.", 32, 592, 376, 48);
+        Caption("Game telemetry passphrase", 424, 552);
+        Field(passphrase, 424, 568, 344, 28);
+        passphrase.UseSystemPasswordChar = true;
+        passphrase.MaxLength = 128;
+        passphrase.Text = Get("telemetryPassphrase", "");
+        passphrase.Enabled = gameActions.On;
+        Hint("Stays on this PC, in config.json.", 424, 600, 344, 18);
+
+        Button("Install keybind profile...", 16, 656, 250, delegate
         {
             using (var dialog = new KeybindProfileWindow(keybindProfile, Icon)) dialog.ShowDialog(this);
         });
         // The window's own language; the tablet picks its language in Deck settings.
-        Caption("Language", 282, 548);
-        Field(windowLanguage, 372, 540, 180, 28);
+        Caption("Language", 282, 664);
+        Field(windowLanguage, 372, 656, 180, 28);
         windowLanguage.DropDownStyle = ComboBoxStyle.DropDownList;
         windowLanguage.FlatStyle = FlatStyle.Flat;
         foreach (var choice in Lang.Choices) windowLanguage.Items.Add(choice[0] == "" ? Lang.T(choice[1]) : choice[1]);
@@ -2857,8 +2888,8 @@ class SettingsWindow : HudDialog
         for (int i = 0; i < Lang.Choices.Length; i++) if (Lang.Choices[i][0] == saved) windowLanguage.SelectedIndex = i;
         if (windowLanguage.SelectedIndex < 0) windowLanguage.SelectedIndex = 0;
 
-        Primary("Save", 584, 540, 96, delegate { Save(); });
-        Button("Cancel", 688, 540, 96, delegate { DialogResult = DialogResult.Cancel; });
+        Primary("Save", 584, 656, 96, delegate { Save(); });
+        Button("Cancel", 688, 656, 96, delegate { DialogResult = DialogResult.Cancel; });
         Accept = Save;
         Cancel = delegate { DialogResult = DialogResult.Cancel; };
         ResumeLayout(false);
@@ -2926,6 +2957,17 @@ class SettingsWindow : HudDialog
             if (json == null) { Changes.Clear(); NeedsRestart = false; links.Focus(); return; }
             Change("links", "", json, false);
         }
+        string newPassphrase = passphrase.Text.Trim();
+        if (!System.Text.RegularExpressions.Regex.IsMatch(newPassphrase, "^([!-~]([ -~]{0,126}[!-~])?)?$"))
+        {
+            MessageBox.Show(this, Lang.T("The passphrase should be the one the game shows: up to 128 letters, numbers and symbols."), "Tablet Deck", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            passphrase.Focus();
+            Changes.Clear();
+            NeedsRestart = false;
+            return;
+        }
+        Change("gameActions", OnOff(GetBool("gameActions", false)), OnOff(gameActions.On), false);
+        Change("telemetryPassphrase", Get("telemetryPassphrase", ""), newPassphrase, false);
         string chosen = Lang.Choices[Math.Max(0, windowLanguage.SelectedIndex)][0];
         if (chosen != Lang.Saved)
         {

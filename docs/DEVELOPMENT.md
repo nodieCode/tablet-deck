@@ -116,6 +116,7 @@ Button fields:
 | `anim` | press animation: `flash`, `ripple`, `gear`, `charge`, `burst`, `glow`, `recoil`, `streak`, `doors`, `lock`, `hazard`, `timed` |
 | `voice` | extra voice phrases, or `false` to leave the button out of voice commands |
 | `scAction` | Star Citizen action name; if a keybind file in `actionmaps` binds it, that key wins |
+| `gameAction` | the game action a tap triggers when game actions are on, for buttons without an `scAction` or where the game names the action differently; otherwise `scAction` is used. Not part of the keybind profile |
 | `state` | makes the button light up while something is on: `{ "group": "doors" }` flips the group on each press, `"set": true` / `false` turns it on or off (Open/Close Doors), and `"on"` replaces the word shown while lit (default `ON`). Buttons in the same group share the state; the server keeps it (see "Lit buttons" in the README) |
 
 Key names: `a`-`z`, `0`-`9`, `f1`-`f24`, `np_0`-`np_9`, `np_period`, `np_add`,
@@ -167,6 +168,24 @@ should have an entry (names like Prospector or mobiGlas stay English). To add a
 language, add a column to both tables and an entry to `LANGUAGES` in
 `i18n.js` and `Choices` in `launcher.cs`; texts must still fit their buttons,
 so check the deck (`?demo`) and the window in the new language.
+
+## Game actions
+
+`server.js` talks to Star Citizen's Telemetry API (gRPC over plain HTTP/2 on
+`127.0.0.1:2942`, RSI's [Star Citizen SDK](https://github.com/cig-oss/starcitizen-sdk),
+`docs/telemetry-service.md` and `api.proto`) with Node's own `http2` and a few
+lines of Protocol Buffers. Only `ListTriggerableActions` and `TriggerGameAction`
+are used. A tap or timed press goes there when the button's `gameAction` (or
+`scAction`) is in the game's list; holds, and everything when the service
+doesn't answer, press keys. The game's list changes with patches, so check new
+buttons' names against `ListTriggerableActions` (third-party tools such as
+city028/sc-telemetry publish a captured `actions.json`).
+
+To try it without the game, run a stand-in gRPC server on another port, set
+`telemetryPort` and `telemetryPassphrase` in `config.json`, and use the dry-run
+server, which logs game actions instead of sending them. The SDK's Developer
+Terms apply (see AGENTS.md): don't read the telemetry stream or pass any of it
+to tablets.
 
 ## The keybind profile
 

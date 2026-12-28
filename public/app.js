@@ -368,6 +368,8 @@
       let msg;
       try { msg = JSON.parse(e.data); } catch { return; }
       if (msg.t === "blocked") { toast("Star Citizen not focused"); buzz([30, 60, 30]); }
+      // The game itself turned a game action down: a menu or cutscene, or not in that seat.
+      else if (msg.t === "refused") { toast("Star Citizen didn't take that right now", 2200); buzz([30, 60, 30]); }
       else if (msg.t === "hello") { applyVoiceStatus(msg.voiceStatus || { state: msg.voice ? "ready" : "off" }); states = msg.states || {}; showStates(); }
       else if (msg.t === "state") { states[msg.group] = msg.on; showStates(msg.group); }
       else if (msg.t === "states") { states = msg.states || {}; showStates(); }

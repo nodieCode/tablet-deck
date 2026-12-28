@@ -45,6 +45,7 @@
         "call atc",
         "air traffic control"
       ],
+      "gameAction": "v_atc_request",
       "keys": "lalt+n",
       "mode": "tap",
       "x": 440,
@@ -97,6 +98,7 @@
         "open map",
         "map"
       ],
+      "gameAction": "v_starmap",
       "keys": "f2",
       "mode": "tap",
       "x": 590,
@@ -114,6 +116,7 @@
         "mobi glass",
         "open mobi glass"
       ],
+      "gameAction": "mobiglas",
       "keys": "f1",
       "mode": "tap",
       "x": 640,
@@ -226,6 +229,7 @@
             "deploy landing gear",
             "retract landing gear"
           ],
+          "gameAction": "v_toggle_landing_system",
           "keys": "n",
           "mode": "tap",
           "x": 0,
@@ -248,6 +252,7 @@
           "voice": [
             "toggle vtol"
           ],
+          "gameAction": "v_vtol_toggle",
           "keys": "k",
           "mode": "tap",
           "x": 184,
@@ -288,6 +293,7 @@
             "dock",
             "request dock"
           ],
+          "gameAction": "v_toggle_docking_request",
           "keys": "lalt+n",
           "mode": "tap",
           "x": 0,
@@ -307,6 +313,7 @@
           "state": {
             "group": "vtol"
           },
+          "gameAction": "v_vtol_toggle",
           "keys": "k",
           "mode": "tap",
           "x": 184,
@@ -348,6 +355,7 @@
             "lights off",
             "toggle lights"
           ],
+          "gameAction": "v_lights",
           "keys": "l",
           "mode": "tap",
           "x": 0,
@@ -388,6 +396,7 @@
             "speed limiter off",
             "toggle speed limiter"
           ],
+          "gameAction": "v_ifcs_speed_limiter_toggle",
           "keys": "lalt+minus",
           "scAction": "v_ifcs_toggle_speed_limiter",
           "mode": "tap",
@@ -761,6 +770,7 @@
             "power off",
             "toggle power"
           ],
+          "gameAction": "v_power_toggle",
           "keys": "u",
           "mode": "tap",
           "color": "green",
@@ -786,6 +796,7 @@
             "disable weapons",
             "toggle weapons"
           ],
+          "gameAction": "v_power_toggle_weapons",
           "keys": "p",
           "verify": true,
           "mode": "tap",
@@ -815,6 +826,7 @@
             "thrusters on",
             "thrusters off"
           ],
+          "gameAction": "v_power_toggle_thrusters",
           "keys": "i",
           "verify": true,
           "mode": "tap",
@@ -841,6 +853,7 @@
             "disable shields",
             "toggle shields"
           ],
+          "gameAction": "v_power_toggle_shields",
           "keys": "o",
           "verify": true,
           "mode": "tap",
@@ -863,6 +876,7 @@
             "flight ready",
             "ready for flight"
           ],
+          "gameAction": "v_flightready",
           "keys": "r",
           "mode": "tap",
           "color": "green",
@@ -881,6 +895,7 @@
             "toggle master mode",
             "master mode"
           ],
+          "gameAction": "v_master_mode_cycle",
           "keys": "b",
           "verify": true,
           "mode": "tap",
@@ -1312,6 +1327,7 @@
                 "speed limiter off",
                 "toggle speed limiter"
               ],
+              "gameAction": "v_ifcs_speed_limiter_toggle",
               "keys": "lalt+minus",
               "scAction": "v_ifcs_toggle_speed_limiter",
               "mode": "tap"
@@ -1408,6 +1424,7 @@
                 "lights off",
                 "toggle lights"
               ],
+              "gameAction": "v_lights",
               "keys": "l",
               "mode": "tap"
             },

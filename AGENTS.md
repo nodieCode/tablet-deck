@@ -32,10 +32,21 @@ without the owner's explicit agreement:
 - **The game is never touched.** No reading or writing game memory, no
   injection, no hooks into the game. The only game files used are the player's
   keybinds (`actionmaps.xml`, read only) and the optional profile copied into
-  the game's `Controls\Mappings` folder when the player asks for it.
+  the game's `Controls\Mappings` folder when the player asks for it. The only
+  other way in is CIG's official Telemetry API (game actions), used within the
+  Star Citizen Developer Terms: only documented actions, each one started by
+  the player, nothing automated, and no game files changed (players turn it on
+  in the game's own options; never write `user.cfg`).
 - **Keys only reach Star Citizen.** The focus check (`onlyWhenGameFocused`)
   stays on by default, and every new way of pressing keys goes through
-  `gameFocused()` / `tapButton()` in `server.js`.
+  `gameFocused()` / `tapButton()` in `server.js`. Game actions skip the focus
+  check because they can only reach the game, but they still go through
+  `tapButton()`.
+- **Telemetry stays on the PC.** CIG's terms keep game telemetry on the
+  player's device. Don't read the telemetry stream or send anything from it to
+  tablets until CIG has confirmed that a player's own tablet counts. The game's
+  passphrase is a secret: it stays in `config.json` and never goes to tablets,
+  the log or the window's status lines.
 - **Releases always go through.** A key that went down must come up, even
   after focus is lost or a tablet disconnects, so no key stays stuck.
 - **Pairing is required.** The WebSocket and every data route check the
@@ -44,7 +55,8 @@ without the owner's explicit agreement:
   ones.
 - **No tracking.** No accounts, analytics or new network calls. The only
   outgoing traffic is the update check against GitHub (which can be turned off)
-  and the tablet's Google Fonts.
+  and the tablet's Google Fonts; game actions only talk to the game on this PC
+  (`127.0.0.1`).
 
 ## Code conventions
 
