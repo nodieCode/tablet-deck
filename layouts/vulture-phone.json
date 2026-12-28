@@ -200,7 +200,7 @@
           "x": 0,
           "y": 20,
           "w": 359,
-          "h": 120,
+          "h": 180,
           "cols": 3,
           "compact": true,
           "buttons": [
@@ -215,6 +215,45 @@
               "scAction": "v_set_salvage_mode",
               "mode": "tap",
               "color": "amber"
+            },
+            {
+              "id": "vu-sv-fracture",
+              "icon": "fracture",
+              "label": "Fracture Beam",
+              "voice": [
+                "salvage fracture"
+              ],
+              "keys": "ralt+j",
+              "scAction": "v_salvage_focus_fracture",
+              "mode": "tap",
+              "color": "amber"
+            },
+            {
+              "id": "vu-sv-disintegrate",
+              "icon": "disintegrate",
+              "label": "Disintegrate Beam",
+              "voice": [
+                "disintegrate",
+                "salvage disintegrate"
+              ],
+              "keys": "ralt+k",
+              "scAction": "v_salvage_focus_disintegrate",
+              "mode": "tap",
+              "color": "amber"
+            },
+            {
+              "id": "vu-md-scan",
+              "icon": "scanning",
+              "label": "Scanning",
+              "voice": [
+                "scan mode",
+                "scanning mode",
+                "scanner"
+              ],
+              "keys": "ralt+v",
+              "scAction": "v_set_scan_mode",
+              "mode": "tap",
+              "color": "blue"
             },
             {
               "id": "vu-sv-mod-left",
@@ -233,20 +272,6 @@
               "scAction": "v_salvage_cycle_modifiers_right",
               "mode": "tap",
               "color": "amber"
-            },
-            {
-              "id": "vu-md-scan",
-              "icon": "scanning",
-              "label": "Scanning",
-              "voice": [
-                "scan mode",
-                "scanning mode",
-                "scanner"
-              ],
-              "keys": "ralt+v",
-              "scAction": "v_set_scan_mode",
-              "mode": "tap",
-              "color": "blue"
             },
             {
               "id": "vu-sv-spacing-down",
@@ -1937,6 +1962,31 @@
               "keys": "ralt+period",
               "scAction": "v_salvage_increase_beam_spacing",
               "mode": "tap"
+            },
+            {
+              "id": "sv-fracture",
+              "icon": "fracture",
+              "label": "Fracture Beam",
+              "voice": [
+                "salvage fracture"
+              ],
+              "keys": "ralt+j",
+              "scAction": "v_salvage_focus_fracture",
+              "mode": "tap",
+              "color": "amber"
+            },
+            {
+              "id": "sv-disintegrate",
+              "icon": "disintegrate",
+              "label": "Disintegrate Beam",
+              "voice": [
+                "disintegrate",
+                "salvage disintegrate"
+              ],
+              "keys": "ralt+k",
+              "scAction": "v_salvage_focus_disintegrate",
+              "mode": "tap",
+              "color": "amber"
             }
           ]
         }

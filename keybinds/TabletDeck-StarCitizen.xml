@@ -266,6 +266,12 @@
   <action name="v_salvage_decrease_beam_spacing">
    <rebind input="kb1_ralt+comma"/>
   </action>
+  <action name="v_salvage_focus_disintegrate">
+   <rebind input="kb1_ralt+k"/>
+  </action>
+  <action name="v_salvage_focus_fracture">
+   <rebind input="kb1_ralt+j"/>
+  </action>
   <action name="v_salvage_increase_beam_spacing">
    <rebind input="kb1_ralt+period"/>
   </action>

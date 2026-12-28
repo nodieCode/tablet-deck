@@ -326,7 +326,7 @@ choose under **Layout**. Each tablet and phone remembers its own choice:
 | **Mining & Salvage** | Mining and Salvage first; Operator Modes, QT/Systems, Crew and On Foot first |
 | **Hauling & Exploration** | Power/Landing, Flight Assist and Targeting first; QT/Systems, [Cargo notes](#cargo-notes), Crew, On Foot and Emotes first |
 | **Prospector** | A Prospector panel first (laser, modules, flight ready, gear, lights, quantum), then Mining; Operator Modes first |
-| **Vulture** | A Vulture panel first (salvage, flight ready, gear, VTOL, quantum, doors), then Salvage; Operator Modes first |
+| **Vulture** | A Vulture panel first (salvage, fracture and disintegrate beams, flight ready, gear, VTOL, quantum, doors), then Salvage; Operator Modes first |
 | **Star Citizen** | A simpler tabbed grid of buttons |
 
 The starter and ship layouts have every panel too; they just put the ones for that

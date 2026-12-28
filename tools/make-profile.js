@@ -87,6 +87,8 @@ const ACTIONMAPS = {
   v_salvage_cycle_modifiers_left: ["spaceship_salvage"],
   v_salvage_cycle_modifiers_right: ["spaceship_salvage"],
   v_salvage_decrease_beam_spacing: ["spaceship_salvage"],
+  v_salvage_focus_disintegrate: ["spaceship_salvage"],
+  v_salvage_focus_fracture: ["spaceship_salvage"],
   v_salvage_increase_beam_spacing: ["spaceship_salvage"],
 
   // Mining

@@ -194,7 +194,7 @@
           "x": 0,
           "y": 32,
           "w": 480,
-          "h": 210,
+          "h": 244,
           "cols": 2,
           "compact": true,
           "buttons": [
@@ -223,6 +223,31 @@
               "scAction": "v_set_scan_mode",
               "mode": "tap",
               "color": "blue"
+            },
+            {
+              "id": "vu-sv-fracture",
+              "icon": "fracture",
+              "label": "Fracture Beam",
+              "voice": [
+                "salvage fracture"
+              ],
+              "keys": "ralt+j",
+              "scAction": "v_salvage_focus_fracture",
+              "mode": "tap",
+              "color": "amber"
+            },
+            {
+              "id": "vu-sv-disintegrate",
+              "icon": "disintegrate",
+              "label": "Disintegrate Beam",
+              "voice": [
+                "disintegrate",
+                "salvage disintegrate"
+              ],
+              "keys": "ralt+k",
+              "scAction": "v_salvage_focus_disintegrate",
+              "mode": "tap",
+              "color": "amber"
             },
             {
               "id": "vu-sv-mod-left",
@@ -264,14 +289,14 @@
           "type": "header",
           "text": "Ship",
           "x": 2,
-          "y": 262
+          "y": 296
         },
         {
           "type": "grid",
           "x": 0,
-          "y": 286,
+          "y": 320,
           "w": 480,
-          "h": 210,
+          "h": 183,
           "cols": 2,
           "compact": true,
           "buttons": [
@@ -382,14 +407,14 @@
           "type": "header",
           "text": "Doors",
           "x": 2,
-          "y": 516
+          "y": 523
         },
         {
           "type": "grid",
           "x": 0,
-          "y": 540,
+          "y": 547,
           "w": 480,
-          "h": 70,
+          "h": 61,
           "cols": 3,
           "compact": true,
           "buttons": [
@@ -1653,6 +1678,31 @@
               "keys": "ralt+period",
               "scAction": "v_salvage_increase_beam_spacing",
               "mode": "tap"
+            },
+            {
+              "id": "sv-fracture",
+              "icon": "fracture",
+              "label": "Fracture Beam",
+              "voice": [
+                "salvage fracture"
+              ],
+              "keys": "ralt+j",
+              "scAction": "v_salvage_focus_fracture",
+              "mode": "tap",
+              "color": "amber"
+            },
+            {
+              "id": "sv-disintegrate",
+              "icon": "disintegrate",
+              "label": "Disintegrate Beam",
+              "voice": [
+                "disintegrate",
+                "salvage disintegrate"
+              ],
+              "keys": "ralt+k",
+              "scAction": "v_salvage_focus_disintegrate",
+              "mode": "tap",
+              "color": "amber"
             }
           ]
         }

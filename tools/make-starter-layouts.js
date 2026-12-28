@@ -59,13 +59,13 @@ const SHIPS = [
   {
     id: "vulture", name: "Vulture", prefix: "vu", like: "mining-salvage",
     tablet: [{ title: "Vulture", groups: [
-      ["Salvage", 2, ["md-salvage", "md-scan", "sv-mod-left", "sv-mod-right", "sv-spacing-down", "sv-spacing-up"]],
+      ["Salvage", 2, ["md-salvage", "md-scan", "sv-fracture", "sv-disintegrate", "sv-mod-left", "sv-mod-right", "sv-spacing-down", "sv-spacing-up"]],
       ["Ship", 2, ["qt-flight-ready", "pl-gear", "pl-vtol", "fa-lights", "qt-engage", "md-flight"]],
       ["Doors", 3, ["cr-doors-open", "cr-doors-close", "fa-exit"]],
     ] }],
     phone: [
       { title: "Vulture", groups: [
-        ["Salvage", 3, ["md-salvage", "sv-mod-left", "sv-mod-right", "md-scan", "sv-spacing-down", "sv-spacing-up"]],
+        ["Salvage", 3, ["md-salvage", "sv-fracture", "sv-disintegrate", "md-scan", "sv-mod-left", "sv-mod-right", "sv-spacing-down", "sv-spacing-up"]],
       ] },
       { title: "Vulture Flight", groups: [
         [null, 3, ["qt-flight-ready", "pl-gear", "pl-vtol", "fa-lights", "qt-engage", "md-flight", "cr-doors-open", "cr-doors-close", "fa-exit"]],

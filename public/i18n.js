@@ -208,6 +208,8 @@
     "Engage Quantum": ["Activar Quantum", "Engager Quantum", "Quantum aktivieren"],
     "Exit Seat": ["Salir del asiento", "Quitter le siège", "Sitz verlassen"],
     "Failure": ["Fracaso", "Échec", "Fehlschlag"],
+    "Fracture Beam": ["Haz de fractura", "Rayon de fracture", "Bruchstrahl"],
+    "Disintegrate Beam": ["Haz de desintegración", "Rayon de désintégration", "Zerlegestrahl"],
     "Fewer Missiles": ["Menos misiles", "Moins de missiles", "Weniger Raketen"],
     "Fire Laser": ["Disparar láser", "Tirer au laser", "Laser feuern"],
     "Flex": ["Sacar músculo", "Muscles", "Muskeln zeigen"],

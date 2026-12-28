@@ -1966,6 +1966,31 @@
               "keys": "ralt+period",
               "scAction": "v_salvage_increase_beam_spacing",
               "mode": "tap"
+            },
+            {
+              "id": "sv-fracture",
+              "icon": "fracture",
+              "label": "Fracture Beam",
+              "voice": [
+                "salvage fracture"
+              ],
+              "keys": "ralt+j",
+              "scAction": "v_salvage_focus_fracture",
+              "mode": "tap",
+              "color": "amber"
+            },
+            {
+              "id": "sv-disintegrate",
+              "icon": "disintegrate",
+              "label": "Disintegrate Beam",
+              "voice": [
+                "disintegrate",
+                "salvage disintegrate"
+              ],
+              "keys": "ralt+k",
+              "scAction": "v_salvage_focus_disintegrate",
+              "mode": "tap",
+              "color": "amber"
             }
           ]
         }

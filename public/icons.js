@@ -138,6 +138,12 @@ window.DECK_ICONS = {
   help: `<circle cx="24" cy="24" r="17"/><path d="M18.5 19a5.5 5.5 0 1 1 8 4.9c-1.8.9-2.5 2-2.5 3.6V29"/>
     <circle cx="24" cy="35" r="1.8" fill="currentColor" stroke="none"/>`,
 
+  // Structural salvage: a hull plate cracking apart, and one breaking down into bits.
+  fracture: `<path d="M8 10h32v28H8Z"/><path d="m22 10-4 9 6 5-5 6 3 8M30 10l-2 7 5 4" opacity=".7"/>`,
+  disintegrate: `<path d="M8 10h18v28H8Z"/><path d="m26 10-3 7 4 6-4 6 3 9"/>
+    <rect x="32" y="12" width="4" height="4" fill="currentColor" stroke="none"/><rect x="38" y="20" width="3" height="3" fill="currentColor" stroke="none" opacity=".75"/>
+    <rect x="33" y="27" width="4" height="4" fill="currentColor" stroke="none" opacity=".85"/><rect x="39" y="34" width="3" height="3" fill="currentColor" stroke="none" opacity=".6"/>`,
+
   // The notepad's tools.
   pen: `<path d="M31 9 39 17 18 38 8 40l2-10Z"/><path d="m27 13 8 8" opacity=".6"/>`,
   eraser: `<path d="M27 9 40 22 24 38H15l-6-6a3 3 0 0 1 0-4.2Z"/><path d="m18 18 13 13M24 38h16" opacity=".6"/>`,

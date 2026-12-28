@@ -94,7 +94,9 @@
         { "id": "salvage-mod-left", "icon": "salvage", "label": "Modifier Left", "keys": "ralt+l", "scAction": "v_salvage_cycle_modifiers_left", "mode": "tap", "color": "amber" },
         { "id": "salvage-mod-right", "icon": "salvage", "label": "Modifier Right", "keys": "ralt+r", "scAction": "v_salvage_cycle_modifiers_right", "mode": "tap", "color": "amber" },
         { "id": "salvage-spacing-down", "icon": "salvage", "label": "Beam Spacing −", "keys": "ralt+comma", "scAction": "v_salvage_decrease_beam_spacing", "mode": "tap" },
-        { "id": "salvage-spacing-up", "icon": "salvage", "label": "Beam Spacing +", "keys": "ralt+period", "scAction": "v_salvage_increase_beam_spacing", "mode": "tap" }
+        { "id": "salvage-spacing-up", "icon": "salvage", "label": "Beam Spacing +", "keys": "ralt+period", "scAction": "v_salvage_increase_beam_spacing", "mode": "tap" },
+        { "id": "salvage-fracture", "icon": "fracture", "label": "Fracture Beam", "voice": ["salvage fracture"], "keys": "ralt+j", "scAction": "v_salvage_focus_fracture", "mode": "tap", "color": "amber" },
+        { "id": "salvage-disintegrate", "icon": "disintegrate", "label": "Disintegrate Beam", "voice": ["disintegrate", "salvage disintegrate"], "keys": "ralt+k", "scAction": "v_salvage_focus_disintegrate", "mode": "tap", "color": "amber" }
       ]
     },
     {

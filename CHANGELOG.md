@@ -5,6 +5,13 @@ section becomes the notes of its
 [GitHub release](https://github.com/nodieCode/tablet-deck/releases), so add one
 before tagging a release.
 
+## Unreleased
+
+- **Fracture Beam and Disintegrate Beam** buttons on the Salvage panel, the
+  Vulture panel and the tabbed grid, for structural salvage. With Star Citizen
+  5.0 connected they work as game actions; otherwise they press RAlt+J and
+  RAlt+K from the Tablet Deck Keyboard profile.
+
 ## 1.8.0 (2026-12-28)
 
 - **Game actions (Star Citizen 5.0):** with Star Citizen's new official
