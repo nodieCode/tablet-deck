@@ -329,10 +329,14 @@ Proximity Assist and Night Vision. [Lit buttons](#lit-buttons) has the details.
 - **Flight Data**, a panel after QT/Systems: speed, hydrogen and quantum fuel,
   shields, quantum travel (state, destination, ETA) and the contract you track
   (its title, current objective and progress).
-- **Quantum arrival alert** (on by default, under **Display** in Deck
-  settings): 10 seconds before a quantum jump ends, the tablet shows "Arriving
-  at … in 10 s" with a beep (and a buzz on Android; iPads and iPhones can't
-  vibrate from a web page), and a message when you arrive.
+- **Alerts** (on by default, under **Display** in Deck settings): 10 seconds
+  before a quantum jump ends, the tablet shows "Arriving at … in 10 s" with a
+  beep (and a buzz on Android; iPads and iPhones can't vibrate from a web
+  page), and a message when you arrive. It also warns once when hydrogen or
+  quantum fuel drops below 15% and when the shields go down.
+- **Layout by ship** (on by default, under **Display**): sit in a Prospector or
+  a Vulture and the deck switches to its layout; leave it and it goes back to
+  the layout you chose.
 - **Follow the game** (on by default, under **Display** in Deck settings): the
   deck turns to On Foot when you leave the seat, and to Mining, Salvage or
   Combat in those operator modes (the Prospector and Vulture panels in their
@@ -361,7 +365,8 @@ action down (a menu is open, a cutscene, the wrong seat), the tablet says
 which actions it takes, sends the ones you tap, and reads the game's telemetry
 stream (`127.0.0.1`). From that stream, only what the deck shows goes to your
 paired tablets on your home network: the lit buttons and warning lights,
-whether you're seated and in which operator mode, and the Flight Data panel
+whether you're seated, in which operator mode and which ship, and the Flight
+Data panel
 (speed, fuel, shields, quantum travel, the tracked contract). Everything else
 in it (your location, health, money, CrimeStat, player name and so on) is
 dropped on the PC. Nothing is stored or sent anywhere else. The passphrase stays in
@@ -522,8 +527,10 @@ in **Deck settings**. Each tablet remembers its own. Under **Display**:
   them while they're on.
 - **Follow the game** (Star Citizen 5.0 connected) turns the deck to On Foot,
   Mining, Salvage or Combat when you do, and back.
-- **Quantum arrival alert** (Star Citizen 5.0 connected): a message and a beep
-  10 seconds before a quantum jump ends.
+- **Alerts** (Star Citizen 5.0 connected): a message and a beep 10 seconds
+  before a quantum jump ends, on low fuel and when the shields go down.
+- **Layout by ship** (Star Citizen 5.0 connected) switches to the Prospector or
+  Vulture layout in those ships, and back.
 
 <p align="center">
   <img src="docs/themes.jpg" alt="The deck in all 12 manufacturer themes" width="100%">

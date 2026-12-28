@@ -5,6 +5,17 @@ section becomes the notes of its
 [GitHub release](https://github.com/nodieCode/tablet-deck/releases), so add one
 before tagging a release.
 
+## Unreleased
+
+With Star Citizen 5.0 connected:
+
+- **Layout by ship:** sit in a Prospector or Vulture and the deck switches to
+  its layout, then back to yours when you leave it. A switch under Display in
+  Deck settings turns it off.
+- **More alerts:** besides the quantum arrival, the tablet warns once when
+  hydrogen or quantum fuel drops below 15% and when the shields go down. The
+  switch is now called **Alerts**.
+
 ## 1.9.1 (2026-12-28)
 
 - **Quantum arrival alert:** with Star Citizen 5.0 connected, the tablet shows

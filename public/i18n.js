@@ -90,8 +90,13 @@
     "Long press": ["Pulsación larga", "Appui long", "Lang drücken"],
 
     // ---------- Star Citizen 5.0 connected ----------
-    "Quantum arrival alert": ["Aviso de llegada cuántica", "Alerte d'arrivée quantique", "Quantum-Ankunftsalarm"],
-    "A message and a beep 10 s before a quantum jump ends, with Star Citizen 5.0 connected.": ["Un mensaje y un pitido 10 s antes de que termine un salto cuántico, con Star Citizen 5.0 conectado.", "Un message et un bip 10 s avant la fin d'un saut quantique, avec Star Citizen 5.0 connecté.", "Eine Meldung und ein Piepton 10 s vor Ende eines Quantensprungs, mit verbundenem Star Citizen 5.0."],
+    "Alerts": ["Avisos", "Alertes", "Warnungen"],
+    "A message and a beep before a quantum jump ends, on low fuel and when the shields go down, with Star Citizen 5.0 connected.": ["Un mensaje y un pitido antes de que termine un salto cuántico, con poco combustible y cuando caen los escudos, con Star Citizen 5.0 conectado.", "Un message et un bip avant la fin d'un saut quantique, quand le carburant baisse et quand les boucliers tombent, avec Star Citizen 5.0 connecté.", "Eine Meldung und ein Piepton vor Ende eines Quantensprungs, bei wenig Treibstoff und wenn die Schilde fallen, mit verbundenem Star Citizen 5.0."],
+    "Layout by ship": ["Diseño según la nave", "Disposition selon le vaisseau", "Layout nach Schiff"],
+    "In a Prospector or Vulture, switch to its layout, and back when you leave it, with Star Citizen 5.0 connected.": ["En una Prospector o una Vulture, cambia a su diseño y vuelve al salir, con Star Citizen 5.0 conectado.", "Dans un Prospector ou un Vulture, passe à sa disposition, puis revient en sortant, avec Star Citizen 5.0 connecté.", "In einer Prospector oder Vulture zu ihrem Layout wechseln und beim Aussteigen zurück, mit verbundenem Star Citizen 5.0."],
+    "Hydrogen low: {0}%": ["Poco hidrógeno: {0} %", "Hydrogène bas : {0} %", "Wenig Wasserstoff: {0} %"],
+    "Quantum fuel low: {0}%": ["Poco combustible cuántico: {0} %", "Carburant quantique bas : {0} %", "Wenig Quantentreibstoff: {0} %"],
+    "Shields down: {0}%": ["Escudos caídos: {0} %", "Boucliers tombés : {0} %", "Schilde unten: {0} %"],
     "Arriving at {0} in {1} s": ["Llegada a {0} en {1} s", "Arrivée à {0} dans {1} s", "Ankunft bei {0} in {1} s"],
     "Arriving in {0} s": ["Llegada en {0} s", "Arrivée dans {0} s", "Ankunft in {0} s"],
     "Arrived at {0}": ["Has llegado a {0}", "Arrivé à {0}", "Angekommen bei {0}"],

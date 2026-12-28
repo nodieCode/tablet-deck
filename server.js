@@ -577,8 +577,8 @@ async function triggerGameAction(btn, action, holdMs) {
 // show what the ship is really doing (gear down, lights on, doors open), not only what
 // Tablet Deck pressed. What reaches the tablets is limited to what the deck shows (the
 // owner's decisions under CIG's Developer Terms, see AGENTS.md): one on/off per button
-// group, the ship's warning lights, the context (seated or not, and the operator mode)
-// and the flight data panel. The rest of each frame is dropped here. Field numbers:
+// group, the ship's warning lights, the context (seated or not, the operator mode and the
+// ship) and the flight data panel. The rest of each frame is dropped here. Field numbers:
 // sc/game/telemetry/v1/types.proto in RSI's SDK.
 const OPERATOR_MODES = { 2: "flight", 3: "guns", 5: "missile", 6: "scan", 7: "mining", 8: "quantum", 11: "salvage" };
 const WARNINGS = ["pwr", "wpn", "thr", "shld", "cool", "qdrv", "radr", "prox", "hit", "misl"]; // annunciator fields 1-10
@@ -678,11 +678,12 @@ function readContract(actorState) {
   };
 }
 
-// What the deck adapts to: seated or not, and the seat's operator mode. Null while the
-// game isn't streaming.
+// What the deck adapts to: seated or not, the seat's operator mode and the ship. Null
+// while the game isn't streaming.
 let gameContext = null, gameFlight = null, flightSent = 0;
 function setContext(next) {
   if (JSON.stringify(next) === JSON.stringify(gameContext)) return;
+  if (next && next.ship && next.ship !== gameContext?.ship) console.log(`Star Citizen: in ${next.shipName || next.ship} (${next.ship}).`);
   gameContext = next;
   for (const c of tablets) c.send({ t: "context", context: gameContext });
 }
@@ -737,7 +738,10 @@ function startGameStream() {
       const seated = actorState ? actorState[1]?.[0] === 3 : Boolean(vehicle);
       const mode = seated && actorState ? OPERATOR_MODES[actorState[5]?.[0]] || "" : "";
       for (const m of Object.values(OPERATOR_MODES)) setGameLight(`mode-${m}`, m === mode);
-      setContext({ seated, mode });
+      // The ship, so the deck can pick its layout: its class (e.g. "MISC_Prospector") and name.
+      const ship = seated && vehicle && vehicle[2] ? pbFields(vehicle[2][0]) : null;
+      const text = (b) => (b ? b.toString("utf8") : "");
+      setContext({ seated, mode, ship: ship ? text(ship[2]?.[0]) : "", shipName: ship ? text(ship[1]?.[0]) : "" });
       const flight = flightData(vehicle && vehicle[2] ? vehicle[2][0] : null);
       sendFlight(flight || contract ? { ...(flight || {}), contract } : null);
     }

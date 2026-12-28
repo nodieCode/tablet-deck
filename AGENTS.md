@@ -46,7 +46,8 @@ without the owner's explicit agreement:
   player's device. The server may read the telemetry stream, but only what the
   deck shows reaches the player's own paired tablets (the owner's decisions,
   December 2026): one on/off per button group (lit buttons and warning
-  lights), the context (seated or not, operator mode) and the Flight Data
+  lights), the context (seated or not, operator mode, the ship's class and
+  name) and the Flight Data
   panel (speed, fuels, shield level, quantum travel state, destination and ETA,
   the tracked contract's title, objective and progress). Nothing else leaves
   the PC: no raw frames, locations, vitals, money, CrimeStat or player names,

@@ -473,8 +473,9 @@
     watchQuantum();
   }
 
-  // Quantum arrival alert: a message, a beep and (where the browser can) a buzz 10 s before
-  // a quantum jump ends, and a message on arrival. Only a display: it never presses anything.
+  // Alerts: a message, a beep and (where the browser can) a buzz 10 s before a quantum jump
+  // ends, on arrival, when hydrogen or quantum fuel runs low, and when the shields go
+  // down. Only a display: they never press anything.
   const arrivalKey = `arrival-${device}`;
   const arrivalOn = () => store.get(arrivalKey) !== "off";
   $("arrivalBtn").onclick = () => {
@@ -483,7 +484,34 @@
   };
   $("arrivalBtn").setAttribute("aria-checked", String(arrivalOn()));
   let jump = null; // { warned, destination } while traveling
+  // Each warns once when its value drops below `low`, and again only after it's back above
+  // `rearm`, so a value hovering at the line doesn't keep beeping.
+  const LOW = [
+    { key: "hydrogen", low: 15, rearm: 20, text: "Hydrogen low: {0}%" },
+    { key: "quantumFuel", low: 15, rearm: 20, text: "Quantum fuel low: {0}%" },
+    { key: "shields", low: 10, rearm: 25, text: "Shields down: {0}%" },
+  ];
+  const lowWarned = {};
+  function watchLow() {
+    const f = gameFlight, messages = [];
+    for (const w of LOW) {
+      const v = f ? f[w.key] : undefined;
+      if (typeof v !== "number") continue;
+      if (v >= w.rearm) lowWarned[w.key] = false;
+      else if (v < w.low && !lowWarned[w.key]) {
+        lowWarned[w.key] = true;
+        messages.push(tr(w.text, v));
+      }
+    }
+    // Several at once share one message, so none hides another.
+    if (messages.length && arrivalOn()) {
+      toast(messages.join(" · "), 4500);
+      beep([660, 440]);
+      buzz([200, 100, 200]);
+    }
+  }
   function watchQuantum() {
+    watchLow();
     const f = gameFlight;
     if (f && f.qt === "traveling") {
       if (!jump) jump = { warned: false, destination: f.destination || "" };
@@ -532,6 +560,41 @@
     document.documentElement.toggleAttribute("data-game", Boolean(gameContext));
     for (const el of document.querySelectorAll("[data-game-name]")) markAvailable(el);
     if (deckCanvas && gameContext && followOn()) deckCanvas.follow(gameContext);
+    followShip();
+  }
+
+  // Pick the layout by ship: in a ship with its own layout (the game's class names contain
+  // these), switch to it, and back to the player's own choice on leaving it, unless they
+  // picked another layout meanwhile. Per device; on by default.
+  const SHIP_LAYOUTS = [["prospector", "prospector", "Prospector"], ["vulture", "vulture", "Vulture"]];
+  const shipKey = `ship-layout-${device}`, beforeShipKey = `layout-before-ship-${device}`;
+  const shipOn = () => store.get(shipKey) !== "off";
+  $("shipBtn").onclick = () => {
+    store.set(shipKey, shipOn() ? "off" : "on");
+    $("shipBtn").setAttribute("aria-checked", String(shipOn()));
+    shipSeen = null;
+    applyContext();
+  };
+  $("shipBtn").setAttribute("aria-checked", String(shipOn()));
+  let shipSeen = null; // the ship class last acted on
+  function followShip() {
+    if (DEMO || !shipOn() || !gameContext) return;
+    const ship = gameContext.seated ? gameContext.ship || "" : "";
+    if (ship === shipSeen) return;
+    shipSeen = ship;
+    const match = SHIP_LAYOUTS.find(([part]) => ship.toLowerCase().includes(part));
+    const file = (id) => `layouts/${id}${device === "phone" ? "-phone" : ""}.json`;
+    let before = null;
+    try { before = JSON.parse(store.get(beforeShipKey) || "null"); } catch { /* none */ }
+    if (match) {
+      if (chosenLayout === file(match[1])) return;
+      if (!before) store.set(beforeShipKey, JSON.stringify({ file: chosenLayout, auto: file(match[1]) }));
+      else store.set(beforeShipKey, JSON.stringify({ ...before, auto: file(match[1]) }));
+      useLayout(file(match[1]), match[2]);
+    } else if (before) {
+      store.set(beforeShipKey, "");
+      if (chosenLayout === before.auto) useLayout(before.file);
+    }
   }
   // The demo has no game, so it plays one: seated in a ship with sample flight data and a
   // tracked contract, its speed drifting a little. Clearly made up, so visitors can see
