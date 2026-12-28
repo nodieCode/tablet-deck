@@ -478,6 +478,30 @@
     for (const el of document.querySelectorAll("[data-game-name]")) markAvailable(el);
     if (deckCanvas && gameContext && followOn()) deckCanvas.follow(gameContext);
   }
+  // The demo has no game, so it plays one: seated in a ship with sample flight data and a
+  // tracked contract, its speed drifting a little. Clearly made up, so visitors can see
+  // what Flight Data, the warning strip and Follow the game do.
+  let demoTimer = null;
+  function startDemoGame() {
+    if (demoTimer) return;
+    gameContext = { seated: true, mode: "flight" };
+    states["mode-flight"] = true;
+    states["master-scm"] = true;
+    let t = 0;
+    const tick = () => {
+      t += 1;
+      gameFlight = {
+        speed: Math.round(212 + 18 * Math.sin(t / 3)), hydrogen: 76, quantumFuel: 64, shields: 92, qt: "idle",
+        contract: { title: "Haul cargo to Port Tressler", objective: "Deliver 2/4 crates to Port Tressler", done: 1, total: 3 },
+      };
+      showFlight();
+    };
+    tick();
+    demoTimer = setInterval(tick, 1000);
+    showStates();
+    applyContext();
+  }
+
   function markAvailable(el) {
     const onFoot = Boolean(gameContext && !gameContext.seated);
     el.classList.toggle("unavailable", (onFoot && el.dataset.gameName.startsWith("v_")) || (!gameContext && el.dataset.keyless === "1"));
@@ -490,6 +514,13 @@
     const kind = /^(mode|master)-/.exec(s.group);
     if (kind && states[s.group]) for (const g of Object.keys(states)) if (g !== s.group && g.startsWith(kind[0])) { states[g] = false; showStates(g); }
     showStates(s.group);
+    // ...and warns of the ground nearby while the gear is down, to show the warning strip.
+    if (s.group === "gear" && gameContext) { states["warn-prox"] = Boolean(states.gear); showStates("warn-prox"); }
+    // The demo's pretend game changes operator mode too, so Follow the game can be tried.
+    if (kind && kind[0] === "mode-" && states[s.group] && gameContext) {
+      gameContext = { seated: true, mode: s.group.slice(5) };
+      applyContext();
+    }
   }
   function resetStates() {
     if (DEMO) { states = {}; showStates(); } else send({ t: "reset-states" });
@@ -749,6 +780,7 @@
         showLayout(l);
         if (DEMO) {
           setOnline(true, "Demo");
+          startDemoGame();
           if (first) setTimeout(() => toast("Demo: taps play their animations; with the app, they press keys in Star Citizen", 4500), 400);
         } else if (!ws) connect();
       })

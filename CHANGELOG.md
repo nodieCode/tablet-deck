@@ -5,6 +5,12 @@ section becomes the notes of its
 [GitHub release](https://github.com/nodieCode/tablet-deck/releases), so add one
 before tagging a release.
 
+## Unreleased
+
+- The **Try it** demo now plays a pretend game: sample flight data, a tracked
+  contract, a warning light while the gear is down, and Follow the game when
+  you switch operator modes.
+
 ## 1.9.0 (2026-12-28)
 
 With Star Citizen 5.0 connected:

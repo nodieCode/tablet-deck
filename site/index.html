@@ -34,7 +34,7 @@
     <div class="hero-text">
       <p class="kicker">// STAR CITIZEN CONTROL DECK</p>
       <h1>Your tablet becomes<br>a <span>flight deck</span>.</h1>
-      <p class="lead">A HUD-style button deck in your tablet's or phone's browser. Every button presses real keys on your gaming PC: landing gear, quantum, shields, power, mining and more.</p>
+      <p class="lead">A HUD-style button deck in your tablet's or phone's browser. Every button presses real keys on your gaming PC: landing gear, quantum, shields, power, mining and more. With Star Citizen 5.0, it talks to the game directly and lights up from what your ship is doing.</p>
       <div class="cta">
         <a class="btn primary js-download" href="https://github.com/nodieCode/tablet-deck/releases/latest">
           <span class="ico" aria-hidden="true">⬇</span>
@@ -56,13 +56,26 @@
     <p class="kicker">// FEATURES</p>
     <h2>Everything at your fingertips</h2>
     <div class="cards">
-      <article class="card"><span class="icon js-icon" data-icon="ship"></span><h3>A HUD for your tablet</h3><p>Landing, power management, quantum, operator modes, shields, targeting, salvage, mining, doors and emotes, on a two-half HUD that pages through panels. Phones get their own layout. In English, Español, Français or Deutsch.</p></article>
+      <article class="card"><span class="icon js-icon" data-icon="ship"></span><h3>A HUD for your tablet</h3><p>Landing, power management, quantum, operator modes, shields, targeting, salvage, mining, doors and emotes, on a two-half HUD that pages through panels. Phones get their own layout.</p></article>
       <article class="card"><span class="icon js-icon" data-icon="mic"></span><h3>Hold-to-talk voice</h3><p>"Landing gear", "engage quantum", "shields up". Hold the mic button and speak. Windows' built-in speech recognition, offline.</p></article>
       <article class="card"><span class="icon js-icon" data-icon="sliders"></span><h3>12 manufacturer themes</h3><p>RSI, Drake, Aegis, Anvil, Origin, MISC, Crusader, Banu, Aopoa, Argo, Consolidated Outland and Esperia, with press animations, a night mode, large text and high contrast.</p></article>
       <article class="card"><span class="icon js-icon" data-icon="grid"></span><h3>Layout editor</h3><p>Drag buttons around and change their keys, labels, icons and animations. Share layouts as files, or pick a starter layout for Combat, Mining &amp; Salvage, Hauling &amp; Exploration (with a cargo notepad), the Prospector or the Vulture.</p></article>
       <article class="card"><span class="icon js-icon" data-icon="swap"></span><h3>Follows your keybinds</h3><p>Reads your Star Citizen keybinds, so rebinding in-game moves the button with it. On Star Citizen 5.0, game actions skip keybinds altogether for most buttons.</p></article>
+      <article class="card"><span class="icon js-icon" data-icon="quantum-mode"></span><h3>Connected to Star Citizen 5.0</h3><p>Taps go straight to the game, with no keybinds and no need for it to be in front. Buttons light up from the ship itself, with warning lights and live flight data.</p></article>
+      <article class="card"><span class="icon js-icon" data-icon="pen"></span><h3>Cargo notes</h3><p>A notepad for hauling runs: draw with a finger or an Apple Pencil, or type with the tablet's keyboard, to keep track of which cargo goes where.</p></article>
+      <article class="card"><span class="icon js-icon" data-icon="chat"></span><h3>Four languages</h3><p>The deck and the PC window in English, Español, Français or Deutsch. Each tablet picks its own.</p></article>
       <article class="card"><span class="icon js-icon" data-icon="power"></span><h3>A proper Windows app</h3><p>One installer. A window with the QR code, a tray icon, settings, start with Windows, and updates with one click.</p></article>
     </div>
+  </section>
+
+  <section class="block split reverse">
+    <div>
+      <p class="kicker">// STAR CITIZEN 5.0</p>
+      <h2>Connected to the game</h2>
+      <p>Turn on Star Citizen's own Telemetry API and paste its passphrase into Tablet Deck. Taps then go to the game as game actions: no keybinds, and they work even when another window is in front. The gear, lights, doors, power, operator mode and quantum buttons light up from what the ship is really doing, the warning lights glow along the top, and the Flight Data panel shows speed, fuel, shields, quantum travel and the contract you track. Leave the seat and the deck turns to On Foot; switch to mining and it shows Mining.</p>
+      <p>All of it stays on your home network: only what the deck shows goes to your own tablet, and your location, health and money never leave the PC. <a href="try/">Try it in the demo</a>.</p>
+    </div>
+    <img src="img/flight-data.jpg" alt="The deck with the landing gear lit as deployed, the PROX warning light on, and the Flight Data panel with speed, hydrogen, quantum fuel, shields, quantum state and a tracked contract" loading="lazy" width="1770" height="1230">
   </section>
 
   <section class="block split">
@@ -104,7 +117,7 @@
     <ol class="steps">
       <li><b>Install</b><p>Download the installer and run it on your gaming PC. It adds Tablet Deck to the Start menu and, if you like, the Star Citizen keybind profile.</p></li>
       <li><b>Pair</b><p>Open Tablet Deck and scan its QR code with your tablet's camera, or type the address and pairing code.</p></li>
-      <li><b>Fly</b><p>Click into Star Citizen and tap away. Keys only go through while the game is the window in front.</p></li>
+      <li><b>Fly</b><p>Click into Star Citizen and tap away. Keys only go through while the game is the window in front; connected to Star Citizen 5.0, buttons work whichever window is in front.</p></li>
     </ol>
     <div class="cta center">
       <a class="btn primary js-download" href="https://github.com/nodieCode/tablet-deck/releases/latest"><span class="ico" aria-hidden="true">⬇</span><span><b>Download for Windows</b><small class="js-version">Free · Windows 10 and 11</small></span></a>
@@ -120,7 +133,9 @@
     <details><summary>Windows says "Windows protected your PC". Is it safe?</summary><p>The installer isn't code-signed yet, so Windows doesn't know the publisher. Click <b>More info</b>, then <b>Run anyway</b>. Every release lists the installer's checksum, and all the code is public on GitHub.</p></details>
     <details><summary>What do I need?</summary><p>Windows 10 or 11 on the gaming PC, and a tablet or phone with a browser on the same Wi-Fi or network. The voice commands need the English speech recognizer that comes with Windows.</p></details>
     <details><summary>Does it work on a Mac or Linux PC?</summary><p>Not yet: the part that presses keys is Windows-only. The tablet can be anything with a browser.</p></details>
-    <details><summary>Does it collect any data?</summary><p>No accounts, ads or tracking. The app only checks GitHub for updates (you can turn that off), and the tablet loads the theme fonts from Google Fonts.</p></details>
+    <details><summary>What does "Connect to Star Citizen" do?</summary><p>Star Citizen 5.0 has an official Telemetry API that tools may use. Connected to it (Settings in the Tablet Deck window, with the passphrase from the game's options), taps go to the game as game actions instead of key presses, and the deck lights buttons, shows warning lights and flight data from the game. Buttons the game doesn't take this way still press keys. It's off until you turn it on.</p></details>
+    <details><summary>Does it work when Star Citizen isn't the active window?</summary><p>Connected to Star Citizen 5.0, yes: game actions go straight to the game, so a touch monitor on the gaming PC works too. Key presses only go through while the game is in front, so no keys end up in another window.</p></details>
+    <details><summary>Does it collect any data?</summary><p>No accounts, ads or tracking. The app only checks GitHub for updates (you can turn that off), and the tablet loads the theme fonts from Google Fonts. Connected to Star Citizen 5.0, it talks to the game on your PC only, and passes on to your own tablet just what the deck shows.</p></details>
   </section>
 </main>
 

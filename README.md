@@ -12,7 +12,8 @@
 <h3 align="center">Turn any tablet or phone into a touch control panel for Star Citizen.</h3>
 
 <p align="center">
-  A HUD-style button deck in your tablet's browser, where every button presses real keys on your gaming PC.<br>
+  A HUD-style button deck in your tablet's browser, where every button presses real keys on your gaming PC,<br>
+  or, with Star Citizen 5.0, talks to the game directly and lights up from what your ship is doing.<br>
   Free and open source. No app on the tablet, no account.
 </p>
 
@@ -45,12 +46,29 @@
 
 <table>
 <tr>
+<td colspan="2" valign="top">
+
+### 🔗 Connected to Star Citizen 5.0
+With the game's official Telemetry API turned on, taps go straight to the game:
+no keybinds needed, and they work even when Star Citizen isn't the window in
+front. Buttons light up from what the ship is really doing (gear, lights, doors,
+power, operator mode, quantum), warning lights glow along the top, a **Flight
+Data** panel shows speed, fuel, shields, quantum travel and your tracked
+contract, and the deck turns to On Foot, Mining or Salvage when you do.
+[More](#star-citizen-50-game-actions-and-lit-buttons)
+
+<img src="docs/flight-data.jpg" alt="The deck in the demo: landing gear lit as deployed, the PROX warning light on, and the Flight Data panel with speed, hydrogen, quantum fuel, shields, quantum state and a tracked contract" width="100%">
+
+</td>
+</tr>
+<tr>
 <td width="50%" valign="top">
 
 ### 🛸 A HUD for your tablet
 Landing, power management, quantum, operator modes, shields, targeting,
 salvage, mining, doors, emotes and more, on a two-half HUD that pages through
-panels. Phones get their own layout. In English, Español, Français or Deutsch.
+panels, plus Utility buttons for your helmet, flashlight, night vision and
+more. Phones get their own layout.
 
 </td>
 <td width="50%" valign="top">
@@ -77,7 +95,7 @@ everything you can say.
 ### ⌨️ Follows your keybinds
 Reads your Star Citizen keybinds, so if you rebind something in-game, the
 button follows. An optional keybind profile covers actions that have no default
-key.
+key, and with Star Citizen 5.0 connected most buttons need no keybinds at all.
 
 </td>
 </tr>
@@ -96,6 +114,23 @@ Salvage** or **Hauling & Exploration**, or one for the **Prospector** or
 ### 🖥️ A proper Windows app
 One installer. A window with the QR code and pairing code, a tray icon, settings,
 start with Windows, and updates with one click.
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+### 📝 Cargo notes
+A notepad panel in the Hauling & Exploration layout: draw with a finger or an
+Apple Pencil, or type with the tablet's keyboard, over three pages, to keep
+track of which cargo goes where.
+
+</td>
+<td valign="top">
+
+### 🌍 Four languages
+The deck and the PC window in English, Español, Français or Deutsch. Each
+tablet picks its own; the window follows Windows.
 
 </td>
 </tr>
