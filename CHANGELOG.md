@@ -5,7 +5,7 @@ section becomes the notes of its
 [GitHub release](https://github.com/nodieCode/tablet-deck/releases), so add one
 before tagging a release.
 
-## Unreleased
+## 2.0.0 (2027-01-02)
 
 - New layout: **Flight Deck**. Its **Now** panel follows your flight (on foot,
   landed, flight, quantum, combat, landing, mining, salvage) with the next
@@ -14,6 +14,9 @@ before tagging a release.
   themselves off as Star Citizen 5.0 reports each step done. Every press is
   still your own tap. Pick it under **Layout** in Deck settings; the HUD stays
   the default.
+
+## 1.9.3 (2027-01-02)
+
 - Fixed a held button's key staying down when the deck redrew mid-press, for
   example when Follow the game turned the page while you held Engage Quantum.
 
