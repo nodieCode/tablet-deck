@@ -5,6 +5,11 @@ section becomes the notes of its
 [GitHub release](https://github.com/nodieCode/tablet-deck/releases), so add one
 before tagging a release.
 
+## Unreleased
+
+- Fixed a held button's key staying down when the deck redrew mid-press, for
+  example when Follow the game turned the page while you held Engage Quantum.
+
 ## 1.9.2 (2026-12-28)
 
 With Star Citizen 5.0 connected:

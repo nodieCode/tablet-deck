@@ -675,13 +675,26 @@
       if (pointer !== null || swipe) return; // fingers that are part of a swipe press nothing
       pointer = e.pointerId;
       el.setPointerCapture(e.pointerId);
+      document.addEventListener("pointerup", end, true);
+      document.addEventListener("pointercancel", end, true);
       if (!swipeOn()) { press(e); return; }
-      const cancel = () => { clearTimeout(waiting.timer); waiting = null; pointer = null; };
+      const cancel = () => {
+        clearTimeout(waiting.timer);
+        waiting = null;
+        pointer = null;
+        document.removeEventListener("pointerup", end, true);
+        document.removeEventListener("pointercancel", end, true);
+      };
       waiting = { cancel, timer: setTimeout(() => { pendingPresses.delete(cancel); press(e); }, SWIPE_WAIT_MS) };
       pendingPresses.add(cancel);
     });
-    const end = (e) => {
+    // Listened for on the document: if the deck redraws mid-press (Follow the game, paging),
+    // this button is gone from the page and would never hear the finger lift, and a held
+    // key would stay down.
+    function end(e) {
       if (e.pointerId !== pointer) return;
+      document.removeEventListener("pointerup", end, true);
+      document.removeEventListener("pointercancel", end, true);
       if (waiting) {
         // Lifted before the wait was over: still a press, just a quick one. A touch the
         // browser cancelled presses nothing.
@@ -696,9 +709,7 @@
       el.classList.remove("pressed");
       if (btn.mode === "hold") send({ t: "up", id: btn.id });
       fx.up();
-    };
-    el.addEventListener("pointerup", end);
-    el.addEventListener("pointercancel", end);
+    }
     el.addEventListener("contextmenu", (e) => e.preventDefault());
   }
 
