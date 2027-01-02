@@ -107,6 +107,8 @@ key, and with Star Citizen 5.0 connected most buttons need no keybinds at all.
 A layout that changes with your flight. Pick **Flight Deck** under **Layout** in
 Deck settings.
 
+<img src="docs/flight-deck.jpg" alt="The Flight Deck on the pad: the Now panel says Landed with Close Doors as the next step, next to a take-off checklist with power and thrusters confirmed" width="100%">
+
 - **Now** (left) shows the phase you're in: on foot, landed, flight, quantum,
   combat, landing, mining or salvage. The big button is the next thing to do,
   with that phase's buttons below it. Lights, Star Map and mobiGlas never move.
@@ -119,6 +121,8 @@ Deck settings.
 Every press is your own tap: nothing is pressed for you. Buttons never change
 while a finger is on them. Without Star Citizen 5.0 connected, pick the phase
 yourself and steps tick when you tap them.
+
+<img src="docs/flight-deck-quantum.jpg" alt="The Flight Deck in a quantum jump: the destination and time left, and a quantum checklist with everything confirmed but the arrival" width="100%">
 
 ### ✏️ Layout editor and starter layouts
 Drag buttons around and change their keys, labels, icons and animations, and
