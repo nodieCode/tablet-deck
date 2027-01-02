@@ -7,6 +7,13 @@ before tagging a release.
 
 ## Unreleased
 
+- New layout: **Flight Deck**. Its **Now** panel follows your flight (on foot,
+  landed, flight, quantum, combat, landing, mining, salvage) with the next
+  thing to do as one big button and that phase's buttons below. Its
+  **Checklist** panel has take-off, quantum, landing and mining lists that tick
+  themselves off as Star Citizen 5.0 reports each step done. Every press is
+  still your own tap. Pick it under **Layout** in Deck settings; the HUD stays
+  the default.
 - Fixed a held button's key staying down when the deck redrew mid-press, for
   example when Follow the game turned the page while you held Engage Quantum.
 

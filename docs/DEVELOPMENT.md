@@ -101,7 +101,8 @@ in canvas pixels; elements in a panel are relative to their half. Element types
 include `button`, `header`, `switch` (with `when` to show elements per mode),
 `menu`, `slider`, `grid`, `notepad` (a pad to draw and type on; its `id` names where
 its notes are kept on the device), `warnings` (the ship's warning lights) and
-`flightdata` (the Flight Data panel), both filled from the game, and decorations. `star-citizen.json` is an older tabbed
+`flightdata` (the Flight Data panel), both filled from the game, `now` and
+`checklist` (the Flight Deck's panels, see below), and decorations. `star-citizen.json` is an older tabbed
 grid layout.
 
 Button fields:
@@ -135,7 +136,14 @@ it to `SHIPS` in `tools/make-starter-layouts.js`. After editing it:
 ```
 node tools/make-phone-layout.js
 node tools/make-starter-layouts.js
+node tools/make-flight-deck.js
 ```
+
+The Flight Deck's phases, buttons and checklist steps are in
+`tools/make-flight-deck.js`. `flightPhase()` in `server.js` works out the phase,
+and `public/flight.js` decides which checklist shows and which steps are done. A
+step's `done` is a button group (`"gear:off"`) or one of the `CHECKS` in
+`public/flight.js`; steps without it tick when tapped.
 
 The phone layout is sized for an iPhone 15 Pro in landscape: a 734×372 canvas,
 the 852×393 screen minus the Dynamic Island and home indicator. The page counts
@@ -180,7 +188,8 @@ are used, plus `TelemetryStream`: `gameStates()` turns each frame into on/off pe
 button group (lit buttons, `mode-*`, `master-*`, `quantum`, `warn-*`; the groups
 in `GAME_ONLY` are lit only by the game), `flightData()` and `readContract()`
 make the Flight Data panel, and the context says whether the player is seated
-and in which operator mode. Nothing else from the stream is kept or sent; see
+and in which operator mode, plus the ship and the phase of flight
+(`flightPhase()`). Nothing else from the stream is kept or sent; see
 the telemetry rule in AGENTS.md before passing anything new to tablets. A tap or timed press goes there when the button's `gameAction` (or
 `scAction`) is in the game's list; holds, and everything when the service
 doesn't answer, press keys. The game's list changes with patches, so check new

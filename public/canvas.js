@@ -12,6 +12,7 @@
   window.renderCanvas = function renderCanvas(layout, D) {
     if (current) current.dispose();
     const [W, H] = layout.canvas;
+    if (window.DeckFlight) window.DeckFlight.load(layout);
     const stage = document.getElementById("stage");
     const canvas = document.getElementById("canvas");
     stage.hidden = false;
@@ -238,6 +239,8 @@
       },
 
       notepad: (e) => notepad(e),
+      now: (e) => nowPanel(e),
+      checklist: (e) => checklistPanel(e),
 
       // The ship's warning lights, as Star Citizen reports them (only while it's connected).
       warnings(e) {
@@ -450,6 +453,162 @@
     }
 
 
+    // Runs fn once no finger is on el, so buttons never change under one.
+    function whenFree(el, fn) {
+      if (!el._fingers) {
+        el._fingers = new Set();
+        el.addEventListener("pointerdown", (ev) => {
+          el._fingers.add(ev.pointerId);
+          const lift = (up) => {
+            if (up.pointerId !== ev.pointerId) return;
+            document.removeEventListener("pointerup", lift, true);
+            document.removeEventListener("pointercancel", lift, true);
+            el._fingers.delete(up.pointerId);
+            if (!el._fingers.size && el._later) setTimeout(() => { const later = el._later; el._later = null; if (later) whenFree(el, later); }, 0);
+          };
+          document.addEventListener("pointerup", lift, true);
+          document.addEventListener("pointercancel", lift, true);
+        }, true);
+      }
+      if (el._fingers.size) el._later = fn; else fn();
+    }
+
+    // The Now panel: the phase of flight, the next thing to do and that phase's buttons
+    // (public/flight.js decides, tools/make-flight-deck.js says which). _refresh() runs
+    // whenever something changes; buttons are only rebuilt when they really differ.
+    function nowPanel(e) {
+      const F = window.DeckFlight;
+      const el = box(make("div", "hud-now", `
+        <div class="nw-phase"><div class="nw-kicker"><b>//</b> <span></span></div><div class="nw-name"></div><div class="nw-facts"></div><button type="button" class="nw-auto"></button></div>
+        <div class="nw-rail"></div>
+        <div class="nw-note nw-note-next"></div><div class="nw-next hud-grid"></div>
+        <div class="nw-buttons hud-grid"></div>
+        <div class="nw-note nw-note-always"></div><div class="nw-always hud-grid compact"></div>`), e);
+      const q = (sel) => el.querySelector(sel);
+      text(el, ".nw-kicker span", "Now");
+      text(el, ".nw-note-next", "Next up");
+      text(el, ".nw-note-always", "Always here");
+      for (const p of F.PHASES) {
+        const b = make("button", "");
+        b.type = "button";
+        b.dataset.phase = p;
+        b.onclick = () => { F.pin(p); refreshFlight(); };
+        q(".nw-rail").appendChild(b);
+      }
+      q(".nw-auto").onclick = () => { F.follow(); refreshFlight(); };
+      for (const def of e.fixed) q(".nw-always").appendChild(hudButton(def, "std"));
+
+      let shown = "", nextId = "", settle = null;
+      el._refresh = () => {
+        const p = F.phase(), def = e.phases[p] || e.phases.flight;
+        const next = (def.list && F.next()) || def.button;
+        text(el, ".nw-name", F.NAMES[p]);
+        q(".nw-facts").innerHTML = "";
+        for (const [fact, tone, ...values] of F.facts()) {
+          const span = make("span", tone);
+          span.textContent = values.reduce((t, v) => t.replace("{0}", v), tr(fact));
+          q(".nw-facts").appendChild(span);
+        }
+        el.dataset.phase = p;
+        q(".nw-auto").textContent = tr(F.following() || !F.connected() ? "Auto" : "Go to auto");
+        q(".nw-auto").classList.toggle("on", F.following());
+        q(".nw-auto").disabled = !F.connected();
+        for (const b of q(".nw-rail").children) {
+          // Salvage takes mining's place in the row while it's the phase.
+          const id = b.dataset.phase === "mining" && p === "salvage" ? "salvage" : b.dataset.phase;
+          b.textContent = tr(F.NAMES[id]);
+          b.classList.toggle("on", id === p);
+          b.setAttribute("aria-pressed", String(id === p));
+        }
+        if (p === shown && next.id === nextId) return;
+        whenFree(el, () => {
+          const first = !shown;
+          if (p !== shown) {
+            q(".nw-buttons").innerHTML = "";
+            for (const b of def.buttons) q(".nw-buttons").appendChild(hudButton(b, canvas.classList.contains("compact") ? "std" : "cell"));
+          }
+          // Its state shows on the button itself elsewhere; here it's just what to do.
+          const big = hudButton({ ...next, state: undefined, sets: next.state }, "std");
+          q(".nw-next").replaceChildren(big);
+          shown = p;
+          nextId = next.id;
+          if (first) return;
+          // A tap already on its way when the buttons changed was meant for the old one.
+          el.classList.add("settling");
+          clearTimeout(settle);
+          settle = setTimeout(() => el.classList.remove("settling"), 400);
+        });
+      };
+      el._refresh();
+      return el;
+    }
+
+    // The Checklist panel: a tab per checklist and a row per step. The row presses the
+    // step's button, its box skips the step. Rows are updated in place, and only rebuilt
+    // for another list, so a held button is never pulled away.
+    const TICK = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>`;
+    const DASH = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg>`;
+    function checklistPanel(e) {
+      const F = window.DeckFlight;
+      const el = box(make("div", "hud-checklist", `<div class="ck-tabs"></div><div class="ck-progress"><i></i></div><div class="ck-steps"></div>`), e);
+      const tabs = el.querySelector(".ck-tabs"), rows = el.querySelector(".ck-steps");
+      for (const list of F.lists()) {
+        const b = make("button", "");
+        b.type = "button";
+        b.dataset.list = list.id;
+        b.textContent = tr(list.name);
+        b.onclick = () => { F.pick(list.id); refreshFlight(); };
+        tabs.appendChild(b);
+      }
+      let shown = "";
+      const rebuild = (list, steps) => {
+        rows.innerHTML = "";
+        steps.forEach((s, i) => {
+          const row = make("div", "ck-step", `<button type="button" class="ck-box"></button>`);
+          row.dataset.step = s.id;
+          const tick = row.querySelector(".ck-box");
+          tick.dataset.n = i + 1;
+          tick.onclick = () => { F.skip(s, list); refreshFlight(); };
+          const main = make(s.button ? "button" : "div", "ck-main", `<span class="ck-text"><b></b><small></small></span><span class="ck-status"></span>`);
+          if (s.button) main.type = "button";
+          text(main, "b", s.label);
+          if (s.button) D.bindButton(main, { ...s.button, state: undefined, sets: s.button.state });
+          row.appendChild(main);
+          rows.appendChild(row);
+        });
+      };
+      el._refresh = () => {
+        const list = F.list();
+        if (!list) return;
+        const steps = list.steps, key = list.id;
+        whenFree(el, () => {
+          if (key !== shown) { rebuild(list, steps); shown = key; }
+          for (const b of tabs.children) {
+            b.classList.toggle("on", b.dataset.list === list.id);
+            b.setAttribute("aria-pressed", String(b.dataset.list === list.id));
+          }
+          const now = F.open(list);
+          let done = 0;
+          steps.forEach((s, i) => {
+            const row = rows.children[i], how = F.status(s, list);
+            if (how) done++;
+            row.className = `ck-step${how ? ` done by-${how}` : ""}${s === now ? " now" : ""}`;
+            const tick = row.querySelector(".ck-box");
+            tick.innerHTML = how === "skip" ? DASH : how ? TICK : tick.dataset.n;
+            tick.disabled = Boolean(how) && how !== "skip";
+            tick.setAttribute("aria-label", `${tr(how === "skip" ? "Undo skip" : "Skip")}: ${tr(s.label)}`);
+            text(row, "small", how === "game" || how === "tap" ? s.yes : s.no);
+            text(row, ".ck-status", how === "game" ? "Confirmed" : how === "tap" ? "Tapped" : how === "skip" ? "Skipped"
+              : s !== now ? "" : !s.button ? (F.connected() ? "Waiting" : "Tick the box") : s.button.mode === "hold" ? "Hold" : "Tap");
+          });
+          el.querySelector(".ck-progress i").style.width = `${steps.length ? (done / steps.length) * 100 : 0}%`;
+        });
+      };
+      el._refresh();
+      return el;
+    }
+    const refreshFlight = () => { for (const el of canvas.querySelectorAll(".hud-now, .hud-checklist")) el._refresh(); };
+
     function flightData(el, f) {
       if (!f) {
         el.innerHTML = `<p class="fd-empty"></p>`;
@@ -565,6 +724,7 @@
       // and goes back to the panels from before when they return to flying. Only on a
       // change, so paging by hand still works in between.
       follow(context) {
+        if (layout.adapts) return; // the Flight Deck follows the game itself
         const key = !context ? "" : !context.seated ? "foot" : context.mode;
         const wanted = { foot: ["on-foot"], mining: ["prospector", "mining"], salvage: ["vulture", "salvage"], guns: ["combat"], missile: ["combat"] }[key];
         if (key === followKey) return;

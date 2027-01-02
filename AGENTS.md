@@ -45,9 +45,9 @@ without the owner's explicit agreement:
 - **Telemetry stays on the PC.** CIG's terms keep game telemetry on the
   player's device. The server may read the telemetry stream, but only what the
   deck shows reaches the player's own paired tablets (the owner's decisions,
-  December 2026): one on/off per button group (lit buttons and warning
-  lights), the context (seated or not, operator mode, the ship's class and
-  name) and the Flight Data
+  December 2026 and January 2027): one on/off per button group (lit buttons and warning
+  lights), the context (seated or not, operator mode, the phase of flight such as
+  landed or in quantum, the ship's class and name) and the Flight Data
   panel (speed, fuels, shield level, quantum travel state, destination and ETA,
   the tracked contract's title, objective and progress). Nothing else leaves
   the PC: no raw frames, locations, vitals, money, CrimeStat or player names,
@@ -92,6 +92,7 @@ Never edit these by hand; change the source and rerun the tool:
 |---|---|---|
 | `layouts/hud-phone.json` | `layouts/hud.json`, `tools/make-phone-layout.js` | `node tools/make-phone-layout.js` |
 | starter and ship layouts (`combat*.json`, `mining-salvage*.json`, `hauling-exploration*.json`, `prospector*.json`, `vulture*.json`) | `hud.json`, `hud-phone.json`, `tools/make-starter-layouts.js` | `node tools/make-starter-layouts.js` (after the phone layout) |
+| `layouts/flight-deck*.json` | `hud.json`, `hud-phone.json`, `tools/make-flight-deck.js` | `node tools/make-flight-deck.js` (after the phone layout) |
 | `keybinds/TabletDeck-StarCitizen.xml` | every button's `scAction` and keys | `node tools/make-profile.js` |
 
 A new `scAction` must be added to `ACTIONMAPS` in `tools/make-profile.js`, or

@@ -361,3 +361,106 @@ html[data-game] .hud-warnings { visibility: visible; }
 .compact .fd-objective { font-size: 11px; line-height: 1.25; }
 
 .hud-btn.unavailable { opacity: .38; filter: saturate(.4); }
+
+/* The Flight Deck: the Now panel and the Checklist panel (public/flight.js). */
+.hud-now, .hud-checklist { display: flex; flex-direction: column; }
+.hud-now button, .hud-checklist button { font-family: var(--font-body); }
+.hud-now.settling .nw-next, .hud-now.settling .nw-buttons { pointer-events: none; }
+.nw-phase { position: relative; flex: none; padding-left: 16px; border-left: 3px solid var(--accent); }
+.hud-now[data-phase="combat"] .nw-phase { border-color: var(--red); }
+.nw-kicker, .nw-note { font: 600 11px/1 var(--font-body); letter-spacing: .12em; text-transform: uppercase; color: var(--dim); }
+.nw-kicker b { color: var(--accent); }
+.nw-name { font: 600 38px/1.15 var(--font-body); letter-spacing: .06em; text-transform: uppercase; color: var(--text); }
+.nw-facts { display: flex; gap: 14px; height: 15px; overflow: hidden; white-space: nowrap; font: 500 13px/15px var(--font-body); color: var(--dim); }
+.nw-facts .ok { color: var(--green); }
+.nw-facts .warn { color: var(--amber); }
+.nw-facts .bad { color: var(--red); }
+.nw-auto {
+  position: absolute; right: 0; top: 0; min-height: 36px; padding: 0 14px; background: none; cursor: pointer;
+  border: 1px solid var(--line-hi); border-radius: min(var(--key-radius), 6px); color: var(--dim);
+  font-weight: 600; font-size: 11px; letter-spacing: .12em; text-transform: uppercase;
+}
+.nw-auto.on { border-color: var(--accent); color: var(--accent); }
+.nw-auto:not(.on):not(:disabled) { border-color: var(--amber); color: var(--amber); }
+.nw-rail { display: flex; gap: 3px; flex: none; margin: 8px 0 2px; }
+.nw-rail button {
+  flex: 1; min-width: 0; min-height: 34px; padding: 0; background: none; border: 0; border-top: 2px solid var(--line-hi); cursor: pointer;
+  overflow: hidden; white-space: nowrap; color: var(--dim); font-weight: 600; font-size: 9.5px; letter-spacing: .05em; text-transform: uppercase;
+}
+.nw-rail .on { border-color: var(--accent); color: var(--text); }
+.nw-note { flex: none; margin: 4px 0 7px; }
+.hud-now .hud-grid { display: grid; gap: 12px; grid-auto-rows: minmax(0, 1fr); }
+.nw-next { flex: 0 0 84px; }
+.nw-next .hud-btn { font-size: 17px; border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent), 0 0 22px color-mix(in srgb, var(--accent) 35%, transparent); }
+.nw-buttons { flex: 1; min-height: 0; margin-top: 14px; grid-template-columns: 1fr 1fr; }
+.nw-note-always { margin-top: 14px; }
+.nw-always { flex: 0 0 60px; grid-template-columns: repeat(3, 1fr); }
+
+.hud-checklist { gap: 7px; }
+.ck-tabs { display: flex; gap: 6px; flex: none; }
+.ck-tabs button {
+  flex: 1; min-width: 0; min-height: 40px; padding: 0 4px; cursor: pointer; overflow: hidden; white-space: nowrap;
+  background: none; border: 1px solid var(--line); border-radius: min(var(--key-radius), 6px); color: var(--dim);
+  font-weight: 600; font-size: 12px; letter-spacing: .06em; text-transform: uppercase;
+}
+.ck-tabs .on { border-color: var(--accent); color: var(--text); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.ck-progress { flex: none; height: 4px; margin: 3px 0; background: var(--line); }
+.ck-progress i { display: block; height: 100%; background: var(--green); transition: width .3s ease; }
+.ck-steps { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 7px; }
+.ck-step {
+  flex: 1; min-height: 0; max-height: 72px; display: flex; overflow: hidden;
+  border: 1px solid var(--line); border-radius: min(var(--key-radius), 6px); background: color-mix(in srgb, var(--panel) 60%, transparent);
+}
+.ck-box { flex: none; width: 58px; display: grid; place-items: center; padding: 0; background: none; border: 0; cursor: pointer; color: var(--dim); font-weight: 600; font-size: 13px; position: relative; }
+.ck-box::before { content: ""; position: absolute; width: 30px; height: 30px; border: 1.5px solid var(--line-hi); }
+.ck-box svg { width: 22px; fill: none; stroke: var(--green); stroke-width: 3; }
+.ck-main {
+  position: relative; flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 0 14px 0 0; text-align: left;
+  background: none; border: 0; color: var(--text); touch-action: none; user-select: none; -webkit-user-select: none;
+}
+button.ck-main { cursor: pointer; }
+.ck-main.pressed { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+.ck-text { flex: 1; min-width: 0; }
+.ck-text b { display: block; font: 600 16px/1.2 var(--font-body); letter-spacing: .04em; text-transform: uppercase; }
+.ck-text small { display: block; font: 500 12px/1.3 var(--font-body); letter-spacing: 0; text-transform: none; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ck-status { flex: none; font: 600 10.5px/1 var(--font-body); letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
+.ck-step.done .ck-main { pointer-events: none; }
+.ck-step.done b { color: var(--dim); }
+.ck-step.by-game .ck-box::before { border-color: var(--green); }
+.ck-step.by-game .ck-status { color: var(--green); }
+.ck-step.by-tap .ck-box::before, .ck-step.by-skip .ck-box::before { border-style: dashed; border-color: var(--dim); }
+.ck-step.by-tap .ck-box svg, .ck-step.by-skip .ck-box svg { stroke: var(--dim); }
+.ck-step.now {
+  border-color: var(--accent); box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 25%, transparent);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 24%, transparent), color-mix(in srgb, var(--accent) 6%, transparent));
+}
+.ck-step.now .ck-box { color: var(--accent); }
+.ck-step.now .ck-box::before { border-color: var(--accent); }
+.ck-step.now .ck-status { padding: 9px 14px; border: 1px solid var(--accent); color: var(--text); }
+.ck-step.now div.ck-main .ck-status { border-style: dashed; color: var(--dim); }
+
+.compact .nw-phase { padding-left: 12px; }
+.compact .nw-kicker { font-size: 9px; }
+.compact .nw-name { font-size: 22px; }
+.compact .nw-facts { font-size: 10.5px; gap: 10px; height: 13px; line-height: 13px; }
+.compact .nw-auto { min-height: 28px; padding: 0 10px; font-size: 9px; }
+.compact .nw-rail { margin: 4px 0 0; }
+.compact .nw-rail button { min-height: 24px; font-size: 7.5px; letter-spacing: .02em; }
+.compact .nw-note { display: none; }
+.compact .nw-next { flex-basis: 46px; margin-top: 4px; }
+.compact .nw-next .hud-btn { justify-content: center; font-size: 14px; }
+.compact .hud-now .hud-grid { gap: 7px; }
+.compact .nw-buttons { margin-top: 7px; }
+.compact .nw-always { flex-basis: 38px; margin-top: 7px; }
+.compact .hud-checklist { gap: 4px; }
+.compact .ck-tabs button { min-height: 28px; font-size: 9.5px; }
+.compact .ck-progress { height: 3px; margin: 0; }
+.compact .ck-steps { gap: 3px; }
+.compact .ck-box { width: 40px; font-size: 10px; }
+.compact .ck-box::before { width: 19px; height: 19px; }
+.compact .ck-box svg { width: 14px; }
+.compact .ck-text b { font-size: 11.5px; }
+.compact .ck-text small { display: none; }
+.compact .ck-main { padding-right: 9px; }
+.compact .ck-status { font-size: 8.5px; }
+.compact .ck-step.now .ck-status { padding: 5px 9px; }

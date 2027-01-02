@@ -99,7 +99,7 @@
   const DEMO = new URLSearchParams(location.search).has("demo") || window.DECK_DEMO === true;
   const DEMO_LAYOUTS = [
     [device === "phone" ? "layouts/hud-phone.json" : "layouts/hud.json", "Tablet Deck HUD"],
-    ...[["combat", "Combat"], ["mining-salvage", "Mining & Salvage"], ["hauling-exploration", "Hauling & Exploration"],
+    ...[["flight-deck", "Flight Deck"], ["combat", "Combat"], ["mining-salvage", "Mining & Salvage"], ["hauling-exploration", "Hauling & Exploration"],
       ["prospector", "Prospector"], ["vulture", "Vulture"]]
       .map(([id, name]) => [`layouts/${id}${device === "phone" ? "-phone" : ""}.json`, name]),
     ["layouts/star-citizen.json", "Star Citizen (tabbed grid)"],
@@ -378,6 +378,10 @@
     ws.onmessage = (e) => {
       let msg;
       try { msg = JSON.parse(e.data); } catch { return; }
+      if ((msg.t === "blocked" || msg.t === "refused" || msg.t === "needs-game") && buttonById(msg.id)) {
+        window.DeckFlight.refused(buttonById(msg.id));
+        updateFlightDeck();
+      }
       if (msg.t === "blocked") { toast("Star Citizen not focused"); buzz([30, 60, 30]); }
       // The game itself turned a game action down: a menu or cutscene, or not in that seat.
       else if (msg.t === "refused") { toast("Star Citizen didn't take that right now", 2200); buzz([30, 60, 30]); }
@@ -461,6 +465,19 @@
     for (const el of document.querySelectorAll("[data-warn]")) {
       if (group === undefined || el.dataset.warn === group) el.classList.toggle("on", Boolean(states[el.dataset.warn]));
     }
+    updateFlightDeck();
+  }
+  // The Flight Deck's panels, after anything they follow has changed. Once per burst of
+  // messages: a phase change brings several.
+  let flightDeckDue = false;
+  function updateFlightDeck() {
+    if (flightDeckDue) return;
+    flightDeckDue = true;
+    queueMicrotask(() => {
+      flightDeckDue = false;
+      window.DeckFlight.update(states, gameContext, gameFlight);
+      for (const el of document.querySelectorAll(".hud-now, .hud-checklist")) el._refresh();
+    });
   }
 
   // ---------- Star Citizen 5.0 connected ----------
@@ -471,6 +488,7 @@
   function showFlight() {
     for (const el of document.querySelectorAll(".hud-flightdata")) el._update(gameFlight);
     watchQuantum();
+    updateFlightDeck();
   }
 
   // Alerts: a message, a beep and (where the browser can) a buzz 10 s before a quantum jump
@@ -561,6 +579,7 @@
     for (const el of document.querySelectorAll("[data-game-name]")) markAvailable(el);
     if (deckCanvas && gameContext && followOn()) deckCanvas.follow(gameContext);
     followShip();
+    updateFlightDeck();
   }
 
   // Pick the layout by ship: in a ship with its own layout (the game's class names contain
@@ -578,7 +597,7 @@
   $("shipBtn").setAttribute("aria-checked", String(shipOn()));
   let shipSeen = null; // the ship class last acted on
   function followShip() {
-    if (DEMO || !shipOn() || !gameContext) return;
+    if (DEMO || !shipOn() || !gameContext || (layout && layout.adapts)) return; // the Flight Deck suits any ship
     const ship = gameContext.seated ? gameContext.ship || "" : "";
     if (ship === shipSeen) return;
     shipSeen = ship;
@@ -600,21 +619,41 @@
   // tracked contract, its speed drifting a little. Clearly made up, so visitors can see
   // what Flight Data, the warning strip and Follow the game do.
   let demoTimer = null, demoJump = null; // demoJump: seconds left of a pretend quantum jump
+  const demo = { landed: false, gearWasUp: true, aligned: false, wait: 0 };
+  function demoContext(mode) {
+    const phase = demoJump !== null || demo.aligned ? "quantum" : demo.landed ? "landed" : mode === "missile" ? "combat"
+      : states.gear && demo.gearWasUp ? "landing" : mode === "mining" || mode === "salvage" ? mode : "flight";
+    gameContext = { seated: true, mode, phase };
+  }
   function startDemoGame() {
-    if (demoTimer) return;
-    gameContext = { seated: true, mode: "flight" };
+    // The Flight Deck's demo starts on the pad, so its take-off checklist can be flown.
+    if (layout.adapts && !demo.flown) {
+      demo.flown = true;
+      Object.assign(demo, { landed: true, gearWasUp: false });
+      Object.assign(states, { gear: true, doors: true });
+    }
+    if (demoTimer) { demoContext(gameContext.mode); showStates(); applyContext(); return; }
     states["mode-flight"] = true;
     states["master-scm"] = true;
+    demoContext("flight");
     let t = 0;
     const tick = () => {
       t += 1;
       // Engage Quantum starts a 15 s pretend jump, so the arrival alert can be tried.
       const traveling = demoJump !== null;
       if (traveling && --demoJump < 0) { demoJump = null; states.quantum = false; showStates("quantum"); }
+      // Steps that tick themselves happen after a few seconds: lifting off and touching down.
+      const list = layout && layout.adapts && window.DeckFlight.list(), step = list && window.DeckFlight.open(list);
+      demo.wait = step && (step.done === "airborne" || step.done === "landed") ? demo.wait + 1 : 0;
+      if (demo.wait >= 4) Object.assign(demo, step.done === "landed" ? { landed: true, gearWasUp: false, wait: 0 } : { landed: false, wait: 0 });
+      if (!states.gear && !demo.landed) demo.gearWasUp = true;
+      const was = gameContext.phase;
+      demoContext(gameContext.mode);
+      if (gameContext.phase !== was) applyContext();
       gameFlight = {
-        speed: traveling ? 283000 : Math.round(212 + 18 * Math.sin(t / 3)), hydrogen: 76, quantumFuel: traveling ? 61 : 64, shields: 92,
-        qt: demoJump !== null ? "traveling" : "idle",
-        ...(demoJump !== null ? { destination: "Port Tressler", eta: demoJump } : {}),
+        speed: demoJump !== null ? 283000 : demo.landed ? 0 : Math.round((states.gear ? 34 : 212) + (states.gear ? 4 : 18) * Math.sin(t / 3)), hydrogen: 76, quantumFuel: traveling ? 61 : 64, shields: 92,
+        qt: demoJump !== null ? "traveling" : demo.aligned ? "aligning" : "idle",
+        ...(demoJump !== null ? { destination: "Port Tressler", eta: demoJump } : demo.aligned ? { destination: "Port Tressler" } : {}),
         contract: { title: "Haul cargo to Port Tressler", objective: "Deliver 2/4 crates to Port Tressler", done: 1, total: 3 },
       };
       showFlight();
@@ -630,6 +669,18 @@
     el.classList.toggle("unavailable", (onFoot && el.dataset.gameName.startsWith("v_")) || (!gameContext && el.dataset.keyless === "1"));
   }
   // Demo mode has no PC, so presses change the state here, the way server.js does.
+  function demoPress(btn, el) {
+    if (btn.sets) demoState({ state: btn.sets });
+    else if (el.dataset.stateGroup) demoState(btn);
+    const action = btn.gameAction || btn.scAction;
+    // Picking a place on the star map lines the pretend ship up for it; engaging goes.
+    if (layout.adapts && action === "v_starmap" && !demo.landed && demoJump === null) demo.aligned = true;
+    if (btn.mode === "hold" && btn.keys === "b" && demoJump === null && !demo.landed) { demo.aligned = false; demoState({ state: { group: "quantum", set: true } }); }
+    const mode = /^v_set_(mining|flight|salvage|missile|guns|scan|quantum)_mode$/.exec(action || "");
+    if (mode && !btn.sets && !el.dataset.stateGroup) demoState({ state: { group: `mode-${mode[1]}`, set: true } });
+    const master = /^v_master_mode_set_(scm|nav)$/.exec(action || "");
+    if (master && !btn.sets && !el.dataset.stateGroup) demoState({ state: { group: `master-${master[1]}`, set: true } });
+  }
   function demoState(btn) {
     const s = btn.state;
     states[s.group] = typeof s.set === "boolean" ? s.set : !states[s.group];
@@ -642,7 +693,7 @@
     if (s.group === "gear" && gameContext) { states["warn-prox"] = Boolean(states.gear); showStates("warn-prox"); }
     // The demo's pretend game changes operator mode too, so Follow the game can be tried.
     if (kind && kind[0] === "mode-" && states[s.group] && gameContext) {
-      gameContext = { seated: true, mode: s.group.slice(5) };
+      demoContext(s.group.slice(5));
       applyContext();
     }
   }
@@ -669,7 +720,9 @@
       buzz();
       send({ t: btn.mode === "hold" ? "down" : "tap", id: btn.id });
       fx.down(e);
-      if (DEMO && el.dataset.stateGroup) demoState(btn);
+      window.DeckFlight.tapped(btn);
+      if (DEMO) demoPress(btn, el);
+      updateFlightDeck();
     };
     el.addEventListener("pointerdown", (e) => {
       if (pointer !== null || swipe) return; // fingers that are part of a swipe press nothing
@@ -875,6 +928,16 @@
   // to switch layouts in place, without reloading (which would replay the intro and leave
   // full screen).
   let deckCanvas = null;
+  // A button of the layout showing, by id.
+  const buttonById = (id) => {
+    let found = null;
+    (function walk(n) {
+      if (found || !n || typeof n !== "object") return;
+      if (n.id === id && typeof n.keys === "string") { found = n; return; }
+      Object.values(n).forEach(walk);
+    })(layout);
+    return found;
+  };
   function showLayout(l) {
     layout = l;
     $("title").textContent = tr(layout.name);

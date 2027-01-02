@@ -102,6 +102,24 @@ key, and with Star Citizen 5.0 connected most buttons need no keybinds at all.
 <tr>
 <td valign="top">
 
+### 🛫 Flight Deck
+
+A layout that changes with your flight. Pick **Flight Deck** under **Layout** in
+Deck settings.
+
+- **Now** (left) shows the phase you're in: on foot, landed, flight, quantum,
+  combat, landing, mining or salvage. The big button is the next thing to do,
+  with that phase's buttons below it. Lights, Star Map and mobiGlas never move.
+  Tap a phase to stay on it; the **Auto** button goes back to following the game.
+- **Checklist** (right) has lists for take-off, quantum, landing and mining. Tap
+  a step to do it. **Confirmed** means the game reports it's done; **Tapped**
+  means you pressed it but the game has no way to confirm it, like calling ATC.
+  Tap a step's number to skip it, or a list's name to start it over.
+
+Every press is your own tap: nothing is pressed for you. Buttons never change
+while a finger is on them. Without Star Citizen 5.0 connected, pick the phase
+yourself and steps tick when you tap them.
+
 ### ✏️ Layout editor and starter layouts
 Drag buttons around and change their keys, labels, icons and animations, and
 share layouts as files. Or pick a starter layout for **Combat**, **Mining &
@@ -341,6 +359,8 @@ Proximity Assist and Night Vision. [Lit buttons](#lit-buttons) has the details.
   deck turns to On Foot when you leave the seat, and to Mining, Salvage or
   Combat in those operator modes (the Prospector and Vulture panels in their
   layouts), then back to where you were.
+- **[Flight Deck](#flight-deck)**, a layout that follows your flight, with
+  checklists that tick themselves off.
 - **Utility**, a panel of buttons the game takes only as game actions: Helmet,
   Visor Wipe, Flashlight, Night Vision, Radar Ping, Hail Target, Decoupled,
   Gravity Comp, Proximity Assist, Loading Area, and a slider to jettison
@@ -388,6 +408,7 @@ choose under **Layout**. Each tablet and phone remembers its own choice:
 | Layout | Opens on |
 |---|---|
 | **Tablet Deck HUD** (default) | Power/Landing, Flight Assist, Shields, Targeting, Salvage and Mining on the left; QT/Systems, Flight Data, Operator Modes, Combat, Crew/Doors, Utility, On Foot and Emotes on the right |
+| **Flight Deck** | The [Now and Checklist panels](#flight-deck), then the HUD's own panels |
 | **Combat** | Power/Landing, Shields, Targeting and Flight Assist first; Combat, QT/Systems, Operator Modes and Crew first |
 | **Mining & Salvage** | Mining and Salvage first; Operator Modes, QT/Systems, Crew and On Foot first |
 | **Hauling & Exploration** | Power/Landing, Flight Assist and Targeting first; QT/Systems, [Cargo notes](#cargo-notes), Crew, On Foot and Emotes first |

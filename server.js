@@ -577,8 +577,8 @@ async function triggerGameAction(btn, action, holdMs) {
 // show what the ship is really doing (gear down, lights on, doors open), not only what
 // Tablet Deck pressed. What reaches the tablets is limited to what the deck shows (the
 // owner's decisions under CIG's Developer Terms, see AGENTS.md): one on/off per button
-// group, the ship's warning lights, the context (seated or not, the operator mode and the
-// ship) and the flight data panel. The rest of each frame is dropped here. Field numbers:
+// group, the ship's warning lights, the context (seated or not, the operator mode, the
+// phase of flight and the ship) and the flight data panel. The rest of each frame is dropped here. Field numbers:
 // sc/game/telemetry/v1/types.proto in RSI's SDK.
 const OPERATOR_MODES = { 2: "flight", 3: "guns", 5: "missile", 6: "scan", 7: "mining", 8: "quantum", 11: "salvage" };
 const WARNINGS = ["pwr", "wpn", "thr", "shld", "cool", "qdrv", "radr", "prox", "hit", "misl"]; // annunciator fields 1-10
@@ -678,8 +678,33 @@ function readContract(actorState) {
   };
 }
 
-// What the deck adapts to: seated or not, the seat's operator mode and the ship. Null
-// while the game isn't streaming.
+// The phase of flight, for the Flight Deck layout: foot, landed, flight, quantum, combat,
+// landing, mining or salvage. Gear down in the air means landing, except right after
+// take-off, before it has been up once. Guns mode alone isn't combat (ships may sit in it
+// whenever they're in SCM); a hit, a missile warning or missile mode is.
+const COMBAT_MS = 20000, PHASE_SETTLE_MS = 500;
+const phase = { now: "", next: "", since: 0, gearWasUp: true, danger: 0 };
+function flightPhase(seated, mode, vehicleState, on) {
+  const t = Date.now();
+  const flight = vehicleState && pbFields(vehicleState)[8];
+  const flightState = flight && pbFields(flight[0])[1];
+  const landed = Boolean(flightState && pbFields(flightState[0])[1]?.[0]);
+  if (landed) phase.gearWasUp = false;
+  else if (on.gear === false) phase.gearWasUp = true;
+  if (on["warn-hit"] || on["warn-misl"]) phase.danger = t;
+  const now = !seated ? "foot" : on.quantum ? "quantum" : landed ? "landed"
+    : mode === "missile" || t - phase.danger < COMBAT_MS ? "combat"
+    : on.gear && phase.gearWasUp ? "landing"
+    : mode === "mining" || mode === "salvage" ? mode : "flight";
+  // A new phase counts once it has lasted half a second, so a flicker doesn't swap the
+  // deck's buttons; combat counts at once.
+  if (now !== phase.next) { phase.next = now; phase.since = t; }
+  if (!phase.now || now === "combat" || t - phase.since >= PHASE_SETTLE_MS) phase.now = now;
+  return phase.now;
+}
+
+// What the deck adapts to: seated or not, the seat's operator mode, the phase of flight and
+// the ship. Null while the game isn't streaming.
 let gameContext = null, gameFlight = null, flightSent = 0;
 function setContext(next) {
   if (JSON.stringify(next) === JSON.stringify(gameContext)) return;
@@ -731,7 +756,9 @@ function startGameStream() {
       pending = pending.subarray(5 + pending.readUInt32BE(1));
       if (!streaming) { streaming = true; console.log("Button lights: following the game."); }
       const vehicle = frame[3] && pbFields(frame[3][0]);
-      if (vehicle && vehicle[2]) for (const [group, on] of Object.entries(gameStates(vehicle[2][0]))) setGameLight(group, on);
+      const vehicleState = vehicle && vehicle[2] ? vehicle[2][0] : null;
+      const shipStates = vehicleState ? gameStates(vehicleState) : {};
+      for (const [group, on] of Object.entries(shipStates)) setGameLight(group, on);
       const actor = frame[6] && pbFields(frame[6][0]);
       const actorState = actor && actor[2] ? pbFields(actor[2][0]) : null;
       if (actorState) readContract(actorState); else contract = null;
@@ -739,10 +766,13 @@ function startGameStream() {
       const mode = seated && actorState ? OPERATOR_MODES[actorState[5]?.[0]] || "" : "";
       for (const m of Object.values(OPERATOR_MODES)) setGameLight(`mode-${m}`, m === mode);
       // The ship, so the deck can pick its layout: its class (e.g. "MISC_Prospector") and name.
-      const ship = seated && vehicle && vehicle[2] ? pbFields(vehicle[2][0]) : null;
+      const ship = seated && vehicleState ? pbFields(vehicleState) : null;
       const text = (b) => (b ? b.toString("utf8") : "");
-      setContext({ seated, mode, ship: ship ? text(ship[2]?.[0]) : "", shipName: ship ? text(ship[1]?.[0]) : "" });
-      const flight = flightData(vehicle && vehicle[2] ? vehicle[2][0] : null);
+      setContext({
+        seated, mode, phase: flightPhase(seated, mode, vehicleState, shipStates),
+        ship: ship ? text(ship[2]?.[0]) : "", shipName: ship ? text(ship[1]?.[0]) : "",
+      });
+      const flight = flightData(vehicleState);
       sendFlight(flight || contract ? { ...(flight || {}), contract } : null);
     }
   });
@@ -752,6 +782,7 @@ function startGameStream() {
     gameStream = null;
     if (streaming) console.log("Button lights: the game's telemetry stream stopped; lights follow taps again.");
     contract = null;
+    Object.assign(phase, { now: "", next: "", since: 0, gearWasUp: true, danger: 0 });
     for (const group of GAME_ONLY) if (buttonStates.get(group)) setGameLight(group, false);
     setContext(null);
     sendFlight(null);
